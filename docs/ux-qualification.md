@@ -1,0 +1,24 @@
+# Review UX acceptance
+
+The custom panel is the only review interface. Set `ui.comments: false`; never reveal built-in bubbles as a navigation fallback. Use pinned v2 public controllers, native thread identities, story-qualified revision targets and settled mutation receipts.
+
+## Interaction contract
+
+- Review opens/closes one panel. Marked text selects its item; panel items show the corresponding passage without closing the panel.
+- Preserve explicit zoom and the visible passage during panel expansion. Fit Width follows available canvas space.
+- Keep the header, category tabs, paging and composer reachable. Only the queue scrolls. Render no more than 50 queue rows per page.
+- Keep actions separate from author metadata, wrap long names and retain stable keyed controls during updates.
+- Preserve unfinished replies across thread/tab/panel changes. Failed replies keep their text. Native quit, switching and updates confirm before discarding a draft.
+- Unposted drafts are memory-only and are not saved in DOCX or recovery. Posted replies follow normal save and recovery rules.
+- Respect disabled/pending actions, serialize mutations, show specific failures and ignore obsolete results after disposal.
+- Keep partial loading distinct from a final empty queue and final totals. Do not infer atomic change groups from authors or timestamps.
+
+## Regression checks
+
+Use the commands in [the release record](release.md). The native WebKit proof drives the custom reply/Accept/Reject controls, export and reopen. It checks captured-selection creation, thread lifecycle, draft/focus retention, bounded geometry and explicit integration fault injection. The dense fixture separately checks paging and a header decision without changing body/footer revisions. Generate it with `python3 scripts/dense-fixture.py`.
+
+Test minimum/normal/wide windows, light/dark, 75/100/125/200% editor zoom, lower-page threads, keyboard navigation, long author names and repeated toggles. Test View → Toggle Review, Tab, Space, Escape and selection preservation. Verify the actual native build; browser-only layout is insufficient.
+
+Continuous VoiceOver spoken review and unaided first use are separate manual release checks. Native accessibility-tree inspection does not establish either. Keep unverified checks visible in the release record.
+
+Use only synthetic fixtures and captures in public reports. Local quickstarts have no telemetry or analytics. Performance observations must identify hardware, versions, task and waits; do not treat a total scripted run as a pure load-time measurement.

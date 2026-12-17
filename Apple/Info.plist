@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleName</key><string>SuperDoc Local</string>
+<key>CFBundleDisplayName</key><string>SuperDoc Local</string>
+<key>CFBundleIdentifier</key><string>dev.superdoc.local</string>
+<key>CFBundleExecutable</key><string>SuperDocLocal</string>
+<key>CFBundleIconFile</key><string>Local</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleShortVersionString</key><string>0.2.0</string>
+<key>CFBundleVersion</key><string>2</string>
+<key>LSMinimumSystemVersion</key><string>15.0</string>
+<key>SUEnableAutomaticChecks</key><false/>
+<key>SUEnableInstallerLauncherService</key><true/>
+<key>SUEnableSystemProfiling</key><false/>
+<key>SUAutomaticallyUpdate</key><false/>
+<key>NSHighResolutionCapable</key><true/>
+<key>CFBundleDocumentTypes</key><array><dict>
+<key>CFBundleTypeName</key><string>Word Document</string>
+<key>CFBundleTypeRole</key><string>Editor</string>
+<key>LSHandlerRank</key><string>Alternate</string>
+<key>LSItemContentTypes</key><array><string>org.openxmlformats.wordprocessingml.document</string></array>
+</dict></array>
+</dict></plist>

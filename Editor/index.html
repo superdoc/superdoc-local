@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; worker-src blob:; connect-src blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>SuperDoc Local</title>
+<!--styles-->
+</head>
+<body>
+<header id="tools" hidden>
+  <div id="toolbar" aria-label="Document tools"></div>
+  <button type="button" id="review-toggle" title="Toggle Review (⌃⌘R)" aria-expanded="false" aria-controls="review">Review</button>
+</header>
+<div id="workspace">
+  <main id="document" aria-label="Word document"></main>
+  <aside id="review" aria-labelledby="review-heading" hidden>
+    <div id="review-header">
+      <h2 id="review-heading">Review</h2>
+      <button type="button" id="review-done">Done</button>
+    </div>
+    <div class="review-controls">
+      <div role="tablist" aria-label="Review category">
+        <button type="button" id="comments-tab" role="tab" data-review-tab="comments" aria-selected="true" aria-controls="review-content">Comments</button>
+        <button type="button" id="changes-tab" role="tab" data-review-tab="changes" aria-selected="false" aria-controls="review-content" tabindex="-1">Changes</button>
+      </div>
+      <div class="review-navigation"><button type="button" id="review-new">Add comment</button><button type="button" id="review-previous">Previous change</button><button type="button" id="review-next">Next change</button></div>
+      <p id="review-selection-note"></p>
+      <p id="review-status" role="status" aria-live="polite"></p>
+    </div>
+    <div id="review-content" role="tabpanel" aria-labelledby="comments-tab">
+      <p id="review-loading"></p>
+      <div id="review-list" aria-label="Review items"></div>
+    </div>
+    <nav class="review-paging" aria-label="Review pages"><button type="button" id="review-page-back">Previous page</button><span id="review-page-label"></span><button type="button" id="review-page-next">Next page</button></nav>
+    <form id="reply-form" hidden>
+      <label id="reply-label" for="reply-text">Reply to thread</label>
+      <textarea id="reply-text" rows="3" placeholder="Write a reply…"></textarea>
+      <div class="revision-actions"><button id="reply-post" type="submit">Reply</button><button id="reply-cancel" type="button">Discard draft</button></div>
+      <p>Replies become part of the Word file after you post and save.</p>
+    </form>
+  </aside>
+</div>
+<!--script-->
+</body>
+</html>

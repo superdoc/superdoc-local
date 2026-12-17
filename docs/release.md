@@ -1,0 +1,47 @@
+# Source preview verification and release
+
+This is a Mac developer preview, built from pinned SuperDoc 2.41.0 and Sparkle 2.11.0. The source builds a universal arm64/x86_64 app targeting macOS 15+. Runtime checks below used Apple M4 Max, arm64 and macOS 26.6.2. Compiling an Intel slice does not establish Intel runtime qualification.
+
+## Reproduce the checks
+
+```sh
+./scripts/bootstrap.sh --build-only
+npm test
+bash scripts/test-webkit.sh
+npm run test:corpus
+npm run test:stress
+```
+
+Run foreground WebKit checks sequentially. Test outputs and native-resolution captures stay under ignored `build/`. The corpus records source commit and input/output hashes. Do not upload private documents, filenames, captures or logs in issues.
+
+## Verified behaviors
+
+- File tests exercise coordinated replacement, readback, competing changes, uncertain outcomes, read-only/deleted sources and copy protection.
+- Encrypted recovery tests exercise restart, ciphertext privacy, replacement, tamper rejection, missing keys and deletion.
+- Real Mac WebKit tests drive custom-panel reply, Accept and Reject, save/export/readback/reopen, and independent OOXML checks for the expected review state, table, header and image.
+- Panel checks cover four window/zoom combinations, retained drafts, stable composer focus, action containment, no floating bubbles, captured-selection comments and resolve/reopen.
+- Explicitly injected failure receipts check reply text retention, duplicate-submit protection and isolation of obsolete asynchronous results. These are integration fault tests, not evidence of an engine failure.
+- The generated dense input contains 10,000 additional body revision marks, long author names, 60 additional threads and header/footer revisions. Its queue mounts at most 50 rows. A story-qualified header decision is checked independently against unchanged body/footer revisions, including the reused source Word ID.
+- CSP verification rejects a deliberate outbound request. Runtime assets are bundled, and editor telemetry is disabled.
+
+The independent checks assert known synthetic content. They do not prove compatibility with every DOCX or every Word feature. An earlier corpus attempt encountered a render-readiness timeout; a targeted retry passed. Keep that bounded failure visible when assessing preview reliability rather than presenting repeatability as universal.
+
+The complete four-fixture corpus passed on the subsequent run. The strengthened dense fixture surfaced 5,005 logical revisions and 61 comment records, mounted 50 rows, and passed the independent header/body/footer check. A next-page/back-page round trip took 11 ms on the recorded M4 Max. This is a single local observation, not a latency guarantee.
+
+## Before distributing a production binary
+
+Require Developer ID signing, hardened runtime, successful notarization/stapling and Gatekeeper verification on a fresh user account. Keep the existing bundle identifier. The included notarization script requires the verified release team and profile; there are no signing credentials in source.
+
+Qualify continuous VoiceOver spoken interaction, unaided first use, physical second-device Proton sync/conflict behavior and a real signed updater upgrade/failure path independently. These remain release gates. This source handoff includes no signed/notarized download and no configured update feed. Automatic update checks default off.
+
+Repeat the Word desktop review/resave/reopen checks on the release candidate. Record Word/macOS versions and exact input/output hashes. A successful app reopen alone is not Word desktop verification.
+
+For Proton, start with a locally available synthetic DOCX, edit and save offline, reopen in Word, reconnect, then verify the same Drive entry and its version history on a second physical device. Separately create concurrent offline edits and preserve both versions. The local app's Saved status does not assert cloud synchronization.
+
+## Signed packaging
+
+```sh
+SUPERDOC_LOCAL_SIGN_IDENTITY='Developer ID Application: your verified identity' npm run mac
+```
+
+Use `scripts/notarize-mac.sh` with the documented environment variables in that script. Review dependency distribution terms and preserve bundled notices. Do not pass credentials in shell history or commit them.

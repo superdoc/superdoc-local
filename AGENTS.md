@@ -1,0 +1,16 @@
+# SuperDoc Local
+
+This is a macOS 15+ SwiftUI/WebKit DOCX editor. Read README.md first.
+
+- Build: `./scripts/bootstrap.sh --build-only` (Node 24+, Xcode, Python 3).
+- Tests: `npm test`, `bash scripts/test-webkit.sh`, `npm run test:corpus`, `npm run test:stress`.
+- The WebKit proofs open foreground native test windows. Do not run them concurrently.
+- SuperDoc is pinned to 2.41.0. Use the v2 public controllers and verify installed types before changing integration code.
+- Review is application-owned. Keep `ui.comments: false`; never switch to built-in bubbles or inspect rendered document marks to determine document identity.
+- Preserve `{ id, story }` targets, mutation receipts, serialized saves, revision checks, readback and comment-only dirty tracking.
+- Keep replies in native DOCX threads. Unposted drafts stay in memory and must be confirmed before leaving.
+- No accounts, document telemetry, remote document assets or collaboration backend. Proton's client owns sync and Drive encryption.
+- Use only synthetic fixtures in source. Keep private documents, recordings, credentials and internal release history out of Git.
+- App source is AGPL-3.0-only. Dependencies retain their own terms, including the separately licensed DOCX Engine. See THIRD_PARTY_NOTICES.md.
+- Read docs/architecture.md, docs/privacy.md and docs/ux-qualification.md before changing file, recovery or review behavior.
+- Do not label an ad hoc build signed for distribution, notarized, or production ready. Record test versions and remaining gaps.

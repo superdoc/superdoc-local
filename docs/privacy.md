@@ -1,0 +1,11 @@
+# Privacy
+
+SuperDoc Local reads files you select and writes only to the selected source or a destination you choose. The editor uses bundled assets without a SuperDoc login or collaboration connection. Editor telemetry is disabled. The macOS sandbox grants access to user-selected files. WebKit requires the network-client entitlement to start its helper processes on the tested macOS release. The app applies native WebKit content rules before loading the editor, and the page content policy also blocks remote requests. Embedded links cannot navigate the editing view.
+
+The app holds the active document in memory and, by default, periodically stores an AES-GCM encrypted recovery copy in its sandbox. The key is held in the login Keychain and is restricted to this device. Filenames and document bytes are encrypted together. Recovery data is excluded from backups. An in-place save uses the operating system's atomic file replacement and checks the resulting bytes. A crash can lose edits after the last completed recovery checkpoint. Recovered edits open as a separate working document and must be saved to a copy. The application menu offers recovery controls and confirmed deletion. Export a copy to retain work if the original cannot be replaced.
+
+Files saved to a Proton Drive location are ordinary DOCX files on your device. Proton Drive handles downloading, encryption for Drive storage, and sync. Local copies and temporary replacement data use the protection of the chosen volume or provider. The native updater uses Sparkle 2.11.0. Automatic checks default to off. A configured release can contact its HTTPS update feed when requested or when optional automatic checks are enabled. System profiling and automatic downloads are disabled. The preview has no configured feed and makes no update requests.
+
+Comments and tracked edits retain author information in the Word file.
+
+Unsubmitted comment and reply drafts stay in the current editor's memory. Closing Review keeps them available. They are not included in DOCX saves or encrypted recovery until posted. The native host receives only a draft-presence boolean and asks before leaving a document with unfinished text. It does not receive or log draft contents.

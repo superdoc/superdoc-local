@@ -1,0 +1,23 @@
+{
+  "name": "superdoc-local",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node scripts/bundle.mjs",
+    "mac": "npm run build && bash scripts/build-mac.sh",
+    "test": "bash scripts/test-files.sh",
+    "test:corpus": "bash scripts/test-corpus.sh",
+    "test:stress": "SUPERDOC_LOCAL_STRESS=1 SUPERDOC_LOCAL_PROOF_FIXTURE=\"fixtures/Dense review.docx\" bash scripts/test-webkit.sh"
+  },
+  "dependencies": {
+    "superdoc": "2.41.0",
+    "fflate": "0.8.2"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.7"
+  },
+  "license": "AGPL-3.0-only"
+}

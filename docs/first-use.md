@@ -1,0 +1,35 @@
+# SuperDoc Local for Mac
+
+Open a Word document, review it offline, and save it back to the same file.
+
+## Try it
+
+1. Choose **Try the Review Example** in the welcome window.
+2. Use **Save a Copy** to put an editable copy in a folder you choose.
+3. Open **Review**. Reply to the comment, accept the proposed start time, reject the closing-time change, and leave the map-count change pending.
+4. Press **⌘S**. **Saved** confirms the file was written and read back.
+5. Open the saved DOCX in Word to continue working there.
+
+Comments and Changes live in the same custom panel. Selecting marked text opens its corresponding item. Selecting a panel item shows its passage without closing Review. Comments include their replies; post a reply before saving it into the Word file. Use Add comment after selecting document text to start a new thread.
+
+Review uses 50-item pages on long documents. Its header, paging controls and reply composer stay outside the scrolling queue. Closing Review preserves your unfinished reply. Unposted drafts are held in memory only; quit and file switching ask before discarding them.
+
+Use **⌃⌘R** to toggle Review. Tab moves through its controls, Space activates a focused decision, and Escape closes the panel.
+
+You can open your own DOCX with **Open Word Document**, **⌘O**, drag and drop, or Finder’s **Open With** menu.
+
+## Use a file from Proton Drive
+
+Make the file available on your Mac through Proton Drive before disconnecting. Open it from its Finder folder, edit it offline, and press **⌘S**. Proton’s app handles syncing when you reconnect and shows its sync status.
+
+If another application or device changes the original, the editor can refuse the save. Use **Save a Copy** to keep your current work in a separate DOCX. When Proton creates a conflict copy, keep both files until you have reviewed the changes.
+
+## Privacy and saving
+
+The app edits your selected file on your device without a SuperDoc account. It bundles its editor assets and blocks remote editor requests. Proton handles its own sync and encryption. The saved DOCX retains comments and tracked-change author information.
+
+Save explicitly with **⌘S** as you work. Encrypted recovery is enabled by default. After a crash, choose a recovery copy and save it using Save a Copy. Edits after the latest completed checkpoint may be missing. Use File → Recover Edits to check manually. The app menu includes recovery and update controls. **Save a Copy** preserves a separate file and keeps the original document open.
+
+## Build on it
+
+The [README](../README.md) contains the build commands. The [architecture](architecture.md) describes the editor bridge and native file handling. The [privacy note](privacy.md) explains the storage boundary. The [release record](release.md) lists tested workflows and remaining release checks.
