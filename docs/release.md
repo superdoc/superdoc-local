@@ -32,7 +32,7 @@ The complete four-fixture corpus passed on the subsequent run. The strengthened 
 
 Require Developer ID signing, hardened runtime, successful notarization/stapling and Gatekeeper verification on a fresh user account. Keep the existing bundle identifier. The included notarization script requires the verified release team and profile; there are no signing credentials in source.
 
-Qualify continuous VoiceOver spoken interaction, unaided first use, physical second-device Proton sync/conflict behavior and a real signed updater upgrade/failure path independently. These remain release gates. This source handoff includes no signed/notarized download and no configured update feed. Automatic update checks default off.
+Qualify continuous VoiceOver spoken interaction, unaided first use and a real signed updater upgrade/failure path independently. These remain release gates. For the Mac preview, desktop client/web sync checks have a narrower scope than physical second-device qualification; do not describe them as phone proof. Each phone editor requires its own physical-device qualification. This source handoff includes no signed/notarized download. The release feed is prepared but advertises no archive. Automatic update checks default off.
 
 Repeat the Word desktop review/resave/reopen checks on the release candidate. Record Word/macOS versions and exact input/output hashes. A successful app reopen alone is not Word desktop verification.
 
@@ -70,3 +70,15 @@ For this revision, bootstrap and the universal native build passed, file/encrypt
 
 
 The signed preview pass prompted a final conversation-layout correction: replies retain native ordered-thread semantics with no visual numbering and show author/date metadata. Change navigation is hidden on Comments. Switching context clears completed success feedback while preserving actionable errors. The existing WebKit review proof now checks reply timestamps, list styling, navigation visibility and stale-success clearing alongside the original reply/decision/export checks. The full proof and native recovery regression passed after these changes.
+
+## Signed desktop candidate, December 17, 2026
+
+Developer ID build 3 completed local save/readback while Proton sync was paused. Resuming the Mac client updated the same cloud entry and retained its version history. Its downloaded bytes matched the saved file. A separate concurrent web edit produced an explicit Proton Edit conflict copy after a transient stale-revision issue. Both cloud downloads matched the separately recorded local and remote versions. The client returned to Synced. These checks used Proton Drive for Mac 3.2.0 and web 5.2.0 on the same physical Mac. They do not establish second-device behavior or a cold launch with all networking disabled.
+
+The signed export was verified in desktop Word 16.0.20625.20232, saved, closed and reopened. The accepted start time, rejected closing-time change, pending maps change, native reply thread, image and merged table remained. The returned Word file passed independent structure checks and reopened in the Mac WebKit proof. The Word verification desktop was deallocated.
+
+The signed app also refused a read-only write and a competing source edit without replacing the source; both recovery copies retained their review decisions. An online-only file failed safely while the provider was paused, preserving the current unsaved document. Provider errors now explain download/sign-in recovery instead of showing a raw domain code. Repeat this presentation check on the final signed build.
+
+Apple notarization is a separate pending service result. Each submission now keeps an immutable app/archive snapshot and its source/tool metadata. `scripts/notarize-mac.sh --resume build/releases/SUBMISSION` waits for the existing submission, verifies Apple's archive digest, staples a fresh extraction of that accepted archive, and verifies the final ZIP. Never substitute the current build/macos app or resubmit only to restart the queue. Signing alone does not establish notarization, fresh-user Gatekeeper acceptance or updater qualification.
+
+After the provider-guidance change, all four synthetic corpus fixtures passed again, including native interrupted-Save recovery on every fixture. The actual signed-export Word return file also reopened in the WebKit proof with both comments and the pending logical revision. File/recovery checks passed. These source checks do not replace the final signed-candidate UI and distribution checks above.

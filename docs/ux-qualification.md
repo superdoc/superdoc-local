@@ -32,3 +32,9 @@ The same native regression now interrupts a pending export before delivering ter
 
 
 The signed preview pass prompted a final conversation-layout correction: replies retain native ordered-thread semantics with no visual numbering and show author/date metadata. Change navigation is hidden on Comments. Switching context clears completed success feedback while preserving actionable errors. The existing WebKit review proof now checks reply timestamps, list styling, navigation visibility and stale-success clearing alongside the original reply/decision/export checks. The full proof and native recovery regression passed after these changes.
+
+## Provider availability and signed desktop checks
+
+An actual online-only synthetic Proton file, confirmed dataless in Finder, refused to open while Proton sync was paused. The current editor, unsaved decisions and Save a Copy action remained available. The initial raw provider error prompted explicit availability/sign-in guidance. File tests cover direct and wrapped provider errors. Repeat the provider error check on the final signed candidate.
+
+Signed build 3 also retained edits after an incoming synced source change and after a read-only write refusal. Both Save a Copy results were inspected independently. With sync paused, a saved local edit and a separate web upload produced a Proton Edit conflict copy after resumption. Downloads of both cloud entries matched the two recorded input hashes. This was the desktop client and web app on one Mac, not a physical second-device test or a whole-Mac network outage.

@@ -1,8 +1,20 @@
 import Foundation
+import FileProvider
 
 @main
 struct FileTests {
     static func main() throws {
+        let unavailable = NSError(domain: NSFileProviderErrorDomain,
+                                  code: NSFileProviderError.serverUnreachable.rawValue)
+        let wrapped = NSError(domain: NSCocoaErrorDomain, code: NSFileReadUnknownError,
+                              userInfo: [NSUnderlyingErrorKey: unavailable])
+        let guidance = FileStore.openFailureDescription(wrapped)
+        precondition(guidance.contains("download the file in Finder"))
+        precondition(!guidance.contains("NSFileProviderErrorDomain"))
+        let unauthenticated = NSError(domain: NSFileProviderErrorDomain,
+                                      code: NSFileProviderError.notAuthenticated.rawValue)
+        precondition(FileStore.openFailureDescription(unauthenticated).contains("Sign in"))
+        precondition(FileStore.openFailureDescription(DocumentFileError.invalid) == DocumentFileError.invalid.localizedDescription)
         let source = URL(fileURLWithPath: "fixtures/Review example.docx")
         let fixture = try FileStore.read(source)
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)

@@ -15,3 +15,5 @@ This is a macOS 15+ SwiftUI/WebKit DOCX editor. Read README.md first.
 - App source is AGPL-3.0-only. Dependencies retain their own terms, including the separately licensed DOCX Engine. See THIRD_PARTY_NOTICES.md.
 - Read docs/architecture.md, docs/privacy.md and docs/ux-qualification.md before changing file, recovery or review behavior.
 - Do not label an ad hoc build signed for distribution, notarized, or production ready. Record test versions and remaining gaps.
+- Preserve each notarization submission independently of build/macos. Resume its saved submission instead of uploading it again, verify Apple's archive digest, and package a fresh extraction of the accepted archive.
+- Unavailable provider files must leave the current editor and unsaved work intact, with useful Finder/download guidance rather than a raw provider error code.

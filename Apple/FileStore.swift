@@ -1,4 +1,5 @@
 import CryptoKit
+import FileProvider
 import Foundation
 
 struct SelectedDocument: Sendable {
@@ -27,6 +28,27 @@ enum DocumentFileError: LocalizedError, Equatable {
 
 enum FileStore {
     static let maximumBytes = 40 * 1024 * 1024
+
+    static func openFailureDescription(_ error: Error) -> String {
+        var current = error as NSError
+        // Providers can wrap their error in a file-coordination error. Inspect
+        // only the bounded cause chain, without exposing paths or diagnostics.
+        for _ in 0..<5 {
+            if current.domain == NSFileProviderErrorDomain {
+                switch current.code {
+                case NSFileProviderError.serverUnreachable.rawValue:
+                    return "This file is not available on this Mac. Resume your file provider, connect to the internet, and download the file in Finder before trying again."
+                case NSFileProviderError.notAuthenticated.rawValue:
+                    return "Sign in to your file provider and download the file in Finder, then try again."
+                default:
+                    return "Your file provider could not open this file. Check its status and make the file available in Finder, then try again."
+                }
+            }
+            guard let underlying = current.userInfo[NSUnderlyingErrorKey] as? NSError else { break }
+            current = underlying
+        }
+        return error.localizedDescription
+    }
 
     static func digest(_ bytes: Data) -> Data { Data(SHA256.hash(data: bytes)) }
 

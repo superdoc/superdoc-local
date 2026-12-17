@@ -243,7 +243,7 @@ final class Workspace: NSObject, ObservableObject, NSApplicationDelegate, NSWind
                 }
                 try next.load(file)
             } catch {
-                if openingID == attempt { failOpen(error.localizedDescription) }
+                if openingID == attempt { failOpen(FileStore.openFailureDescription(error)) }
             }
         }
     }
