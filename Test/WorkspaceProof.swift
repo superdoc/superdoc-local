@@ -68,6 +68,7 @@ final class WorkspaceProof: NSObject, NSApplicationDelegate {
         try await wait { workspace.reviewDraftPresent }
         let updateWindow = NSWindow(contentRect: NSRect(x: 40, y: 40, width: 400, height: 220),
                                     styleMask: [.titled], backing: .buffered, defer: false)
+        updateWindow.isReleasedWhenClosed = false
         updateWindow.title = "Synthetic update window"
         updateWindow.makeKeyAndOrderFront(nil)
         try await wait({ NSApp.orderedWindows.first === updateWindow }, for: 5)
