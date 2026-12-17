@@ -99,7 +99,7 @@ export function mountReview(ui, layoutChanged, draftChanged = () => {}) {
     renderRows();
     if (focus) {
       const row = rows.get(listKeys[index]);
-      const controls = row?.root.querySelectorAll('button:not(:disabled)');
+      const controls = [...(row?.root.querySelectorAll('button:not(:disabled)') ?? [])].filter(button => !button.closest('[hidden]'));
       (last ? controls?.[controls.length - 1] : row?.show)?.focus({ preventScroll: true });
       keyboardTarget = null;
     }
@@ -115,10 +115,11 @@ export function mountReview(ui, layoutChanged, draftChanged = () => {}) {
   }
   function open(opened, focus = false) {
     virtualizer.setOptions({ ...virtualizer.options, useCachedMeasurements: !opened });
-    panel.hidden = !opened;
-    toggle.setAttribute('aria-expanded', String(opened));
-    $('#workspace').classList.toggle('review-open', opened);
-    layoutChanged();
+    if (panel.hidden === opened) layoutChanged(() => {
+      panel.hidden = !opened;
+      toggle.setAttribute('aria-expanded', String(opened));
+      $('#workspace').classList.toggle('review-open', opened);
+    });
     if (opened) render();
     if (focus) (opened ? done : toggle).focus({ preventScroll: true });
   }
@@ -186,12 +187,24 @@ export function mountReview(ui, layoutChanged, draftChanged = () => {}) {
     const time = item.createdTime ?? item.date;
     const date = reviewDate(time);
     entry.meta.textContent = [author, date, item.status === 'resolved' ? 'Resolved' : ''].filter(Boolean).join(' · ');
+    const active = identity === selected;
     const summary = textOf(item).replace(/\s+/g, ' ').trim();
-    entry.show.textContent = summary.length > 260 ? summary.slice(0, 260) + '…' : summary;
-    entry.show.title = summary;
-    entry.show.setAttribute('aria-label', 'Show in document: ' + summary);
-    entry.root.classList.toggle('is-active', identity === selected);
-    if (identity === selected) entry.show.setAttribute('aria-current', 'true'); else entry.show.removeAttribute('aria-current');
+    const replacement = kind === 'changes' && item.deletedText && item.insertedText;
+    const signature = JSON.stringify([summary, replacement ? [item.deletedText, item.insertedText] : null]);
+    if (entry.summarySignature !== signature) {
+      entry.summarySignature = signature;
+      const excerpt = value => value.length > 260 ? value.slice(0, 260) + '…' : value;
+      if (replacement) {
+        const deleted = document.createElement('del'), inserted = document.createElement('ins');
+        deleted.textContent = excerpt(item.deletedText); inserted.textContent = excerpt(item.insertedText);
+        entry.show.replaceChildren(deleted, ' → ', inserted);
+      } else entry.show.textContent = excerpt(summary);
+      entry.show.title = summary;
+      entry.show.setAttribute('aria-label', 'Show in document: ' + summary);
+    }
+    entry.root.classList.toggle('is-active', active);
+    entry.actions.hidden = !active;
+    if (active) entry.show.setAttribute('aria-current', 'true'); else entry.show.removeAttribute('aria-current');
     for (const b of entry.root.querySelectorAll('button')) b.disabled = pending || (kind === 'changes' && ui.document.getSnapshot().mode === 'viewing');
     if (kind === 'comments') {
       entry.resolve.textContent = item.status === 'resolved' ? 'Reopen' : 'Resolve';
@@ -221,11 +234,12 @@ export function mountReview(ui, layoutChanged, draftChanged = () => {}) {
     const entry = { root, meta, item };
     const showButton = rowButton('', () => select(entry.item, tab, true), 'review-card');
     const actions = document.createElement('div'); actions.className = 'revision-actions';
-    entry.show = showButton;
+    entry.show = showButton; entry.actions = actions;
     root.append(meta, showButton, actions);
     if (tab === 'changes') {
       for (const action of ['accept', 'reject']) {
         const b = rowButton(action === 'accept' ? 'Accept' : 'Reject', () => void decide(entry.item, action));
+        if (action === 'accept') b.classList.add('primary');
         b.setAttribute('aria-label', `${action === 'accept' ? 'Accept' : 'Reject'} change`);
         actions.append(b);
       }
@@ -254,7 +268,6 @@ export function mountReview(ui, layoutChanged, draftChanged = () => {}) {
     previous.disabled = next.disabled = pending || tab !== 'changes' || phase !== 'ready' || !data.length;
     previous.hidden = next.hidden = tab !== 'changes';
     start.disabled = pending || (!capture && (!selection || selection.empty));
-    $('#review-selection-note').textContent = start.disabled && !pending ? 'Select document text to add a comment.' : '';
     updateComposer();
     updateList(data);
     if (focusAfterDecision && phase === 'ready') {
@@ -282,7 +295,7 @@ export function mountReview(ui, layoutChanged, draftChanged = () => {}) {
   // A repeat click on the same mark must reopen the panel even when activeId
   // did not change. Use controller hit testing/state, never document mark DOM.
   listen($('#document'), 'pointerup', event => {
-    if (pending) return;
+    if (pending || event.button !== 0 || event.ctrlKey) return;
     const hit = ui.trackChanges.getAt({ x: event.clientX, y: event.clientY });
     if (hit) {
       const item = hit.item;
@@ -308,7 +321,7 @@ export function mountReview(ui, layoutChanged, draftChanged = () => {}) {
   listen(list, 'keydown', event => {
     const row = event.target.closest('.review-item'); if (!row || pending) return;
     const index = listKeys.indexOf(row.dataset.reviewIdentity);
-    const controls = [...row.querySelectorAll('button:not(:disabled)')];
+    const controls = [...row.querySelectorAll('button:not(:disabled)')].filter(button => !button.closest('[hidden]'));
     if (event.key === 'Tab' && ((!event.shiftKey && event.target === controls.at(-1) && index < listItems.length - 1) ||
         (event.shiftKey && event.target === controls[0] && index > 0))) {
       event.preventDefault(); revealRow(index + (event.shiftKey ? -1 : 1), true, event.shiftKey);
@@ -328,13 +341,19 @@ export function mountReview(ui, layoutChanged, draftChanged = () => {}) {
     } catch { note('Could not navigate. Try again.'); }
   });
   // Capture before the button moves focus away from document selection.
-  const takeCapture = () => { capture = ui.selection.capture(); };
+  let buttonCapture;
+  const takeCapture = () => { buttonCapture = ui.selection.capture(); };
   listen(start, 'pointerdown', takeCapture);
   listen(start, 'click', () => {
-    saveDraft(); capture ??= ui.selection.capture();
-    if (!capture || capture.empty) { capture = null; note('Select text in the document first.'); return; }
-    tab = 'comments'; selected = null; open(true); render(); composer.focus();
+    startComment(buttonCapture ?? ui.selection.capture());
+    buttonCapture = null;
   });
+  function startComment(selectionCapture) {
+    if (pending || disposed) return;
+    if (!selectionCapture || selectionCapture.empty) { note('Select text in the document first.'); return; }
+    saveDraft(); capture = selectionCapture;
+    tab = 'comments'; selected = null; open(true); render(); composer.focus();
+  }
   listen(composer, 'input', () => { saveDraft(); post.disabled = pending || !composer.value.trim(); });
   listen(cancel, 'click', () => { drafts.delete(composerKey); composer.value = ''; capture = null; publishDrafts(); render(); });
   listen(form, 'submit', async event => {
@@ -347,6 +366,7 @@ export function mountReview(ui, layoutChanged, draftChanged = () => {}) {
   });
   render();
   return {
+    startComment,
     show() {
       open(true, true);
       if (!form.hidden && composer.value.trim()) composer.focus({ preventScroll: true });

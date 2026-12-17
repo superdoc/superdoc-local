@@ -29,12 +29,12 @@ if [[ "${SUPERDOC_LOCAL_WORKSPACE_PROOF:-1}" == "1" && "${SUPERDOC_LOCAL_STRESS:
         -e 's/SuperDoc Local/SuperDoc Local Workspace Proof/g' \
         -e 's/dev\.superdoc\.local/dev.superdoc.local.workspace-proof/' \
         Apple/Info.plist > "$workspace_app/Contents/Info.plist"
-    cp build/proof-editor/editor.html "$workspace_app/Contents/Resources/"
+    cp build/proof-editor/editor.html Editor/palettes.json Apple/SuperDocMark.webp "$workspace_app/Contents/Resources/"
     cp "fixtures/Review example.docx" "$workspace_app/Contents/Resources/"
     ditto build/vendor/sparkle/Sparkle.framework "$workspace_app/Contents/Frameworks/Sparkle.framework"
     swiftc -parse-as-library -swift-version 6 \
         Apple/FileStore.swift Apple/RecoveryStore.swift Apple/UpdateController.swift \
-        Apple/EditorWebView.swift Apple/WorkspaceView.swift Apple/Workspace.swift Test/WorkspaceProof.swift \
+        Apple/EditorWebView.swift Apple/Appearance.swift Apple/WorkspaceView.swift Apple/Workspace.swift Test/WorkspaceProof.swift \
         -F build/vendor/sparkle -framework Sparkle -Xlinker -rpath -Xlinker @executable_path/../Frameworks \
         -o "$workspace_app/Contents/MacOS/WorkspaceProof"
     "$workspace_app/Contents/MacOS/WorkspaceProof" "$root/workspace-recovered.docx"

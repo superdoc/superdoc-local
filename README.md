@@ -1,10 +1,10 @@
 # SuperDoc Local
 
-Open, review, and save Word documents on your Mac. Use a file selected in Finder or choose **Try the Review Example** for a synthetic document with comments and tracked changes.
+Open, review, and save Word documents on your Mac. Use a file selected in Finder, including a downloaded DOCX in Proton Drive or Google Drive, or choose **Try the Review Example** for a synthetic document with comments and tracked changes.
 
 ## Download the Mac preview
 
-Get the [signed and notarized Mac app](https://github.com/superdoc/superdoc-local/releases/tag/v0.2.0), unzip it and move **SuperDoc Local** into Applications. Requires macOS 15 or newer. No build tools or SuperDoc account are needed to use the app. Start with the review example or a copy of your file.
+[Download SuperDoc Local for Mac](https://github.com/superdoc/superdoc-local/releases/download/v0.2.1/SuperDoc-Local-mac.zip). Unzip the download and move **SuperDoc Local** into Applications. The app is signed and notarized and requires macOS 15 or newer. Start with the review example or a copy of your file. [Release notes and checksums](https://github.com/superdoc/superdoc-local/releases/tag/v0.2.1).
 
 ## Build and run
 
@@ -23,7 +23,7 @@ The output is a universal, sandboxed Mac app with a local ad hoc signature. Inte
 
 This is a **Mac developer preview**. The downloadable app is signed and notarized; the bootstrap output uses an ad hoc development signature. Continuous spoken VoiceOver, a fresh macOS user account, physical second-device Proton behavior and Intel runtime qualification remain unverified. See the release record for the scope of the completed checks.
 
-Review uses a continuous vertical list with no pagination. Native checks cover small and dense lists, keyboard navigation, distant passage selection and retained reply drafts. See the [verification record](docs/release.md) for completed checks and remaining distribution limits.
+The Appearance menu offers System, Light and Dark with Warm Neutral or Pine. The choice is local to the Mac and does not change the document. Review uses a continuous vertical list with no pagination. Native checks cover small and dense lists, keyboard navigation, distant passage selection and retained reply drafts. See the [verification record](docs/release.md) for completed checks and remaining distribution limits.
 
 ## Try the review workflow
 

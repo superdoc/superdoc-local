@@ -13,6 +13,9 @@ final class EditorWebView: NSObject, WKNavigationDelegate, WKUIDelegate, WKScrip
     private var pending: SelectedDocument?
     private var startupURL: URL?
     private var snapshotTask: Task<ExportedDocument, Error>?
+    private var appearance = "system"
+    private var accent = "neutral"
+    private var editorBooted = false
 
     override init() {
         let configuration = WKWebViewConfiguration()
@@ -35,6 +38,7 @@ final class EditorWebView: NSObject, WKNavigationDelegate, WKUIDelegate, WKScrip
             throw CocoaError(.fileNoSuchFile)
         }
         pending = document
+        editorBooted = false
         Task {
             do {
                 guard let rules = try await WKContentRuleListStore.default().compileContentRuleList(
@@ -49,6 +53,18 @@ final class EditorWebView: NSObject, WKNavigationDelegate, WKUIDelegate, WKScrip
                 onMessage?("error", ["message": "Could not establish the editor’s offline policy."])
             }
         }
+    }
+
+    func applyAppearance(_ appearance: String, accent: String) {
+        self.appearance = appearance
+        self.accent = accent
+        guard editorBooted else { return }
+        Task { try? await sendAppearance() }
+    }
+
+    private func sendAppearance() async throws {
+        _ = try await view.callAsyncJavaScript("localEditor.applyAppearance(appearance, accent);",
+            arguments: ["appearance": appearance, "accent": accent], contentWorld: .page)
     }
 
     // Crafted from a fixed list, so it cannot include document metadata.
@@ -110,6 +126,7 @@ final class EditorWebView: NSObject, WKNavigationDelegate, WKUIDelegate, WKScrip
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         pending = nil
+        editorBooted = false
         onMessage?("terminated", [:])
     }
 
@@ -125,6 +142,8 @@ final class EditorWebView: NSObject, WKNavigationDelegate, WKUIDelegate, WKScrip
             pending = nil
             Task {
                 do {
+                    editorBooted = true
+                    try await sendAppearance()
                     _ = try await view.callAsyncJavaScript("localEditor.open(base64, name);",
                         arguments: ["base64": document.data.base64EncodedString(), "name": document.url.lastPathComponent],
                         contentWorld: .page)
