@@ -26,7 +26,7 @@ Run foreground WebKit checks sequentially. Test outputs and native-resolution ca
 
 The independent checks assert known synthetic content. They do not prove compatibility with every DOCX or every Word feature. An earlier corpus attempt encountered a render-readiness timeout; a targeted retry passed. Keep that bounded failure visible when assessing preview reliability rather than presenting repeatability as universal.
 
-The complete four-fixture corpus passed on the subsequent run. The strengthened dense fixture surfaced 5,005 logical revisions and 61 comment records, mounted 50 rows, and passed the independent header/body/footer check. A next-page/back-page round trip took 11 ms on the recorded M4 Max. This is a single local observation, not a latency guarantee.
+The complete four-fixture corpus passed on the subsequent run. The strengthened dense fixture surfaced 5,005 logical revisions and 61 comment records and passed the independent header/body/footer check. The continuous-list result below supersedes earlier pagination measurements.
 
 ## Before distributing a production binary
 
@@ -79,7 +79,7 @@ The signed export was verified in desktop Word 16.0.20625.20232, saved, closed a
 
 The signed app also refused a read-only write and a competing source edit without replacing the source; both recovery copies retained their review decisions. An online-only file failed safely while the provider was paused, preserving the current unsaved document. Provider errors now explain download/sign-in recovery instead of showing a raw domain code. Repeat this presentation check on the final signed build.
 
-Apple notarization is a separate pending service result. Each submission now keeps an immutable app/archive snapshot and its source/tool metadata. `scripts/notarize-mac.sh --resume build/releases/SUBMISSION` waits for the existing submission, verifies Apple's archive digest, staples a fresh extraction of that accepted archive, and verifies the final ZIP. Never substitute the current build/macos app or resubmit only to restart the queue. Signing alone does not establish notarization, fresh-user Gatekeeper acceptance or updater qualification.
+Apple accepted the earlier signed candidates. Those use superseded review navigation and are not the continuous-list handoff. Each submission keeps an immutable app/archive snapshot and its source/tool metadata. `scripts/notarize-mac.sh --resume build/releases/SUBMISSION` waits for the existing submission, verifies Apple's archive digest, staples a fresh extraction of that accepted archive, and verifies the final ZIP. Never substitute the current build/macos app or resubmit only to restart the queue. Signing alone does not establish notarization, fresh-user Gatekeeper acceptance or updater qualification.
 
 After the provider-guidance change, all four synthetic corpus fixtures passed again, including native interrupted-Save recovery on every fixture. The actual signed-export Word return file also reopened in the WebKit proof with both comments and the pending logical revision. File/recovery checks passed. These source checks do not replace the final signed-candidate UI and distribution checks above.
 
@@ -89,4 +89,12 @@ The review panel now uses one continuous vertical list. This supersedes the earl
 
 The existing WebKit proof now checks scrolling through both lists, distant controller selection, non-overlapping cards, bounded mounting, logical accessibility positions, keyboard Home/End/reverse Tab and draft/focus retention while scrolling. Native rendering checks require an unlocked Mac and a visible proof window. The proof reports a hidden-window prerequisite separately from an editor failure.
 
-A signed local preview passed a manual reply, accept, reject and Save a Copy loop. Independent DOCX inspection retained the reply and intended revision state. The latest bundle, syntax and file/encrypted-recovery checks passed. Final continuous-list/dense native checks and new distribution qualification are pending an unlocked GUI session. Prior paginated preview checks do not establish that new qualification.
+A signed local prototype passed a manual reply, accept, reject and Save a Copy loop. Independent DOCX inspection retained the reply and intended revision state.
+
+On December 17, 2026, the continuous-list native suite passed at 900/75%, 1120/100%, 1440/125% and 1120/200%, using light and dark appearances. The final save/reopen, comment-only dirty tracking, failure injection, blocked-network control and native interrupted-Save recovery checks passed. File and encrypted-recovery tests passed separately.
+
+The dense fixture passed middle/end scrolling in both lists, Home/End, forward/reverse Tab across row boundaries, focused-row retention, distant controller selection, composer/draft retention and non-overlapping variable-height cards. Rendering stayed below the 50-card limit. Its native run completed in 11.52 seconds including load and scripted waits; the recorded change-list script took 1,417 ms including settling waits. These are single local observations on the M4 Max, not pure interaction latencies or performance guarantees.
+
+Tested toolchain: macOS 26.6.2 (25G83), Xcode 27.3 (27C47), Node 24.11.1. Dense fixture SHA-256: `01a0abd21f348cafca7c335b6d0765e484060572679fe52f79858a3d799960dc`. Review-with-image fixture SHA-256: `794f69ece227bd537c9e7a214e8014c20858d4181588bb66ca759ddbd3bc2a9f`.
+
+The checks wait for measured virtual rows before clicking them. This avoids treating a newly opened viewport's initial layout frame as a missing review item. New binary packaging and the interactive release gates above remain separate from these source results.

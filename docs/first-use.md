@@ -12,7 +12,7 @@ Open a Word document, review it offline, and save it back to the same file.
 
 Comments and Changes live in the same custom panel. Selecting marked text opens its corresponding item. Selecting a panel item shows its passage without closing Review. Comments include their replies; post a reply before saving it into the Word file. Use Add comment after selecting document text to start a new thread.
 
-Review uses 50-item pages on long documents. Its header, paging controls and reply composer stay outside the scrolling queue. Closing Review preserves your unfinished reply. Unposted drafts are held in memory only; quit and file switching ask before discarding them.
+Review scrolls vertically through the full list. Its header and reply composer stay outside the scrolling queue. Long lists render a small window of cards while keeping keyboard access to every item. Closing Review preserves your unfinished reply. Unposted drafts are held in memory only; quit and file switching ask before discarding them.
 
 If the editor crashes, unposted reply text is lost. The app explains this and keeps Recover Edits and opening files available. Completed recovery copies remain available when you open another document.
 

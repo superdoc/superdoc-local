@@ -15,7 +15,7 @@ final class WorkspaceProof: NSObject, NSApplicationDelegate {
                 try await run(notification)
                 exit(0)
             } catch {
-                FileHandle.standardError.write(Data("FAIL: native workspace recovery: \(error.localizedDescription)\n".utf8))
+                FileHandle.standardError.write(Data("FAIL: native workspace recovery: \(error.localizedDescription) \((error as NSError).userInfo)\n".utf8))
                 exit(1)
             }
         }
@@ -55,7 +55,12 @@ final class WorkspaceProof: NSObject, NSApplicationDelegate {
         _ = try await host.view.callAsyncJavaScript("""
             localEditor.showReview();
             document.querySelector('#comments-tab').click();
-            document.querySelector('#review-list .review-card').click();
+            for (let i = 0; i < 50 && !document.querySelector('#review-list .review-card'); i++) {
+                await new Promise(resolve => setTimeout(resolve, 40));
+            }
+            const card = document.querySelector('#review-list .review-card');
+            if (!card) throw new Error('Review row did not appear after the viewport was measured.');
+            card.click();
             const input = document.querySelector('#reply-text');
             input.value = 'Unposted crash proof draft';
             input.dispatchEvent(new Event('input', { bubbles: true }));

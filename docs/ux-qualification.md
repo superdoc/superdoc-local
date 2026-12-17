@@ -21,6 +21,8 @@ Test minimum/normal/wide windows, light/dark, 75/100/125/200% editor zoom, lower
 
 Continuous VoiceOver spoken review and unaided first use are separate manual release checks. Native accessibility-tree inspection does not establish either. Keep unverified checks visible in the release record.
 
+The December 17 continuous-list run passed the four-size/zoom native matrix and dense 61-comment/5,005-change checks. The dense check uses relative list positions when asserting middle scrolling, so it covers both short comment directories and thousands of changes. New viewport controls are awaited until measured, with a bounded failure deadline. See the release record for toolchain, fixture hashes and distribution holds.
+
 Use only synthetic fixtures and captures in public reports. Local quickstarts have no telemetry or analytics. Performance observations must identify hardware, versions, task and waits; do not treat a total scripted run as a pure load-time measurement.
 
 

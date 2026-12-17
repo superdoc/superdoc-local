@@ -19,7 +19,7 @@ The output is a universal, sandboxed Mac app with a local ad hoc signature. Inte
 
 This is a **Mac developer preview**. Start with the included example or a copy of your file. Distribution signing, notarization, a configured update feed and physical second-device Proton qualification are not included in this source handoff.
 
-Review uses a continuous vertical list with no pagination. Final large-document scrolling and keyboard qualification for this revision is pending. See the [verification record](docs/release.md) for completed checks and remaining limits.
+Review uses a continuous vertical list with no pagination. Native checks cover small and dense lists, keyboard navigation, distant passage selection and retained reply drafts. See the [verification record](docs/release.md) for completed checks and remaining distribution limits.
 
 ## Try the review workflow
 

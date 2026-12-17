@@ -241,7 +241,10 @@ if (__EDITOR_PROOF__) {
           viewport.scrollTop = viewport.scrollHeight / 2; await sleep(100);
           const rect = viewport.getBoundingClientRect();
           const visible = rows().filter(row => { const r = row.getBoundingClientRect(); return r.bottom > rect.top && r.top < rect.bottom; });
-          checks.middle = bounded() && visible.some(row => Number(row.dataset.index) > 50);
+          // The comment fixture has 61 roots; its middle is near item 30,
+          // while the revision directory contains thousands of entries.
+          checks.middle = bounded() && visible.some(row => Number(row.dataset.index) >= Math.floor(count / 4))
+            && visible.some(row => Number(row.dataset.index) <= Math.ceil(count * 3 / 4));
           checks.noOverlap = visible.every((row, i) => !i || row.getBoundingClientRect().top >= visible[i - 1].getBoundingClientRect().bottom - 1);
           viewport.scrollTop = viewport.scrollHeight; await sleep(160);
           const last = list.querySelector(`[data-index="${count - 1}"] .review-card`);
@@ -253,6 +256,8 @@ if (__EDITOR_PROOF__) {
           checks.endKey = document.activeElement?.closest('.review-item')?.dataset.index === String(count - 1);
           document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true })); await sleep(80);
           checks.reverseTab = document.activeElement?.closest('.review-item')?.dataset.index === String(count - 2);
+          document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true })); await sleep(80);
+          checks.forwardTab = document.activeElement?.closest('.review-item')?.dataset.index === String(count - 1);
           const focused = document.activeElement;
           viewport.scrollTop = 0; await sleep(100);
           checks.preservedFocus = bounded() && document.activeElement === focused && focused.isConnected;
@@ -401,12 +406,20 @@ if (__EDITOR_PROOF__) {
       reviewPanel.show();
       document.querySelector('#changes-tab').click();
       const find = item => [...document.querySelectorAll('.review-item')].find(n => JSON.parse(n.dataset.reviewKey)[0] === item.id);
-      find(revisions[0]).querySelector('[aria-label="Accept change"]').click();
+      const waitRow = async item => {
+        for (let i = 0; i < 50; i++) {
+          const row = item ? find(item) : document.querySelector('#review-list .review-item');
+          if (row) return row;
+          await sleep(40);
+        }
+        throw new Error('Review row did not appear after the viewport was measured.');
+      };
+      (await waitRow(revisions[0])).querySelector('[aria-label="Accept change"]').click();
       const accepted = await waitStatus('Change accepted.');
       const earlierVersion = await currentVersion();
       document.querySelector('#comments-tab').click();
       if (document.querySelector('#review-status').textContent || !document.querySelector('#review-next').hidden) throw new Error('Comments retained a stale success or irrelevant change navigation.');
-      document.querySelector('#review-list .review-card').click(); await sleep(100);
+      (await waitRow()).querySelector('.review-card').click(); await sleep(100);
       const input = document.querySelector('#reply-text');
       input.value = 'Confirmed at the north gate.'; input.dispatchEvent(new Event('input', { bubbles: true }));
       document.querySelector('#reply-form').requestSubmit();
@@ -417,7 +430,7 @@ if (__EDITOR_PROOF__) {
       const staleClean = await localEditor.confirm(earlierVersion);
       document.querySelector('#changes-tab').click();
       const last = revisions.find(item => item.id !== revisions[0].id && item.id !== revisions[1].id);
-      find(last).querySelector('[aria-label="Reject change"]').click();
+      (await waitRow(last)).querySelector('[aria-label="Reject change"]').click();
       const rejected = await waitStatus('Change rejected.');
       return { reply, accepted, rejected, laterReplyVersionChanged: earlierVersion !== laterVersion, staleSaveRefused: !staleClean };
     },
