@@ -347,7 +347,10 @@ export function mountReview(ui, layoutChanged, draftChanged = () => {}) {
   });
   render();
   return {
-    show() { open(true, true); },
+    show() {
+      open(true, true);
+      if (!form.hidden && composer.value.trim()) composer.focus({ preventScroll: true });
+    },
     discardDrafts() { drafts.clear(); composer.value = ''; capture = null; publishDrafts(); render(); },
     dispose() { disposed = true; cancelAnimationFrame(rowFrame); stopVirtualizer(); disposers.forEach(fn => fn()); drafts.clear(); rows.clear(); draftChanged(false); panel.hidden = true; toggle.setAttribute('aria-expanded', 'false'); $('#workspace').classList.remove('review-open'); list.replaceChildren(); list.style.height = ''; },
   };

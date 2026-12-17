@@ -9,6 +9,7 @@ The custom panel is the only review interface. Set `ui.comments: false`; never r
 - Keep the header, category tabs and composer reachable. Review is one continuous vertical list, with no page or More buttons. Virtualize long lists with no more than 50 mounted cards, retaining focused and selected rows. Measure variable-height threads and keep logical list positions available to accessibility tools.
 - Keep actions separate from author metadata, wrap long names and retain stable keyed controls during updates.
 - Preserve unfinished replies across thread/tab/panel changes. Failed replies keep their text. Native quit, switching and updates confirm before discarding a draft.
+- Return to Review from an installation guard brings the document window in front and focuses its retained draft. Cancelling the unsaved-document guard also brings the document forward. A second native window must not obscure the work the user chose to return to.
 - Unposted drafts are memory-only and are not saved in DOCX or recovery. Posted replies follow normal save and recovery rules.
 - Respect disabled/pending actions, serialize mutations, show specific failures and ignore obsolete results after disposal.
 - Keep partial loading distinct from a final empty queue and final totals. Do not infer atomic change groups from authors or timestamps.

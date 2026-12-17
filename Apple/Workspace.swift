@@ -135,7 +135,7 @@ final class Workspace: NSObject, ObservableObject, NSApplicationDelegate, NSWind
                         self.confirmLeaving(proceed, clearDirty: clearDirty)
                     } catch { self.problem = "Could not discard the draft. Return to Review and try again." }
                 }
-            } else { Task { try? await self.editor.showReview() } }
+            } else { returnToReview() }
             return
         }
         guard dirty else { proceed(); return }
@@ -155,8 +155,13 @@ final class Workspace: NSObject, ObservableObject, NSApplicationDelegate, NSWind
         case .alertThirdButtonReturn:
             if clearDirty { clearCheckpoint(); isDirty(false) }
             Task { proceed() }
-        default: break
+        default: window?.makeKeyAndOrderFront(nil)
         }
+    }
+
+    func returnToReview() {
+        window?.makeKeyAndOrderFront(nil)
+        Task { try? await editor.showReview() }
     }
 
     @objc func chooseFile() {

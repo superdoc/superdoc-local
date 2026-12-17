@@ -66,6 +66,22 @@ final class WorkspaceProof: NSObject, NSApplicationDelegate {
             input.dispatchEvent(new Event('input', { bubbles: true }));
             """, arguments: [:], contentWorld: .page)
         try await wait { workspace.reviewDraftPresent }
+        let updateWindow = NSWindow(contentRect: NSRect(x: 40, y: 40, width: 400, height: 220),
+                                    styleMask: [.titled], backing: .buffered, defer: false)
+        updateWindow.title = "Synthetic update window"
+        updateWindow.makeKeyAndOrderFront(nil)
+        try await wait({ NSApp.orderedWindows.first === updateWindow }, for: 5)
+        workspace.returnToReview()
+        try await wait({ NSApp.orderedWindows.first === host.view.window }, for: 5)
+        var focusedDraft = false
+        for _ in 0..<50 {
+            focusedDraft = (try await host.view.callAsyncJavaScript("return document.activeElement.id === 'reply-text' && document.activeElement.value === 'Unposted crash proof draft';", arguments: [:], contentWorld: .page) as? Bool) == true
+            if focusedDraft { break }
+            try await Task.sleep(for: .milliseconds(40))
+        }
+        updateWindow.close()
+        guard focusedDraft else { throw ProofError("Returning from the update window lost the reply draft or composer focus.") }
+        FileHandle.standardOutput.write(Data("PASS: Return to Review raises the document above a second native window and focuses the retained draft.\n".utf8))
         _ = try await host.view.callAsyncJavaScript("""
             localEditor.snapshot = async () => {
                 await new Promise(resolve => setTimeout(resolve, 200));

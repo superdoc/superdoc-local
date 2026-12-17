@@ -98,3 +98,9 @@ The dense fixture passed middle/end scrolling in both lists, Home/End, forward/r
 Tested toolchain: macOS 26.6.2 (25G83), Xcode 27.3 (27C47), Node 24.11.1. Dense fixture SHA-256: `01a0abd21f348cafca7c335b6d0765e484060572679fe52f79858a3d799960dc`. Review-with-image fixture SHA-256: `794f69ece227bd537c9e7a214e8014c20858d4181588bb66ca759ddbd3bc2a9f`.
 
 The checks wait for measured virtual rows before clicking them. This avoids treating a newly opened viewport's initial layout frame as a missing review item. New binary packaging and the interactive release gates above remain separate from these source results.
+
+## Signed updater qualification
+
+An isolated Developer ID signed build 4 downloaded and installed notarized build 8 through Sparkle 2.11.0 and relaunched successfully. Its installed executable digest matched the final archive. A missing download produced a readable Update Error with a working Cancel Update action. The valid archive signature passed; a modified archive failed signature verification. Installation was postponed for an unposted reply and resumed only after an explicit synthetic-draft discard. These tests used a temporary loopback feed, which was removed afterward; they do not establish public-feed delivery.
+
+This check exposed a window-focus issue: Return to Review left the updater above the document. The native host now raises the document when returning to Review or cancelling the unsaved-file guard. Review focuses the retained reply text. The existing native workspace regression opens a second window and verifies document ordering, composer focus and unchanged draft text, then continues its interrupted-Save recovery checks. The complete WebKit/native suite passed after the correction. The corrected signed candidate and public delivery remain separate qualification steps.

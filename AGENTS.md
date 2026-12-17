@@ -12,6 +12,7 @@ This is a macOS 15+ SwiftUI/WebKit DOCX editor. Read README.md first.
 - Preserve `{ id, story }` targets, mutation receipts, serialized saves, revision checks, readback and comment-only dirty tracking.
 - WebKit termination must clear unavailable in-memory drafts and detach its completed recovery checkpoint. Opening another document must retain that unrecovered copy. The default WebKit suite also exercises the real native workspace with isolated recovery storage.
 - Keep replies in native DOCX threads. Unposted drafts stay in memory and must be confirmed before leaving.
+- Cancelling update installation must return to the document window. Return to Review raises that window and focuses the retained reply draft, even when the updater window was in front. Keep the second-window regression in the native workspace proof.
 - No accounts, document telemetry, remote document assets or collaboration backend. Proton's client owns sync and Drive encryption.
 - Use only synthetic fixtures in source. Keep private documents, recordings, credentials and internal release history out of Git.
 - App source is AGPL-3.0-only. Dependencies retain their own terms, including the separately licensed DOCX Engine. See THIRD_PARTY_NOTICES.md.
