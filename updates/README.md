@@ -8,4 +8,6 @@ After `scripts/notarize-mac.sh` succeeds, use the pinned Sparkle `generate_appca
 
 Before publishing an entry, exercise an older/newer signed build upgrade, unsaved document and reply protection, cancelled installation, and rejected or unavailable downloads. Read back the published feed and asset, then verify Check for Updates against those actual destinations. The feed contains release metadata only, with no document or user data.
 
+Use `SuperDoc-Local-mac.zip` for the installer asset. Link directly to the versioned ZIP from the README, and link separately to the release notes and checksum. GitHub's `/releases/latest` routes skip prereleases. Before sharing a preview download, check that its versioned link works without a GitHub session and that the downloaded archive matches the notarized ZIP.
+
 See [release checks](../docs/release.md), [privacy](../docs/privacy.md) and Sparkle's [publishing guide](https://sparkle-project.org/documentation/publishing/).
