@@ -378,6 +378,20 @@ if (__EDITOR_PROOF__) {
       const existingPalette = [appearance, accent];
       const currentTop = viewport.scrollTop;
       input.setSelectionRange(3, 12);
+      const renderedPalette = () => ({
+        chrome: getComputedStyle(tools).backgroundColor,
+        panel: getComputedStyle(panel).backgroundColor,
+        review: getComputedStyle(toggle).color,
+        page: getComputedStyle(document.querySelector('#document')).getPropertyValue('--sd-layout-page-bg'),
+      });
+      const paletteVisible = ['light', 'dark'].every(mode => {
+        localEditor.applyAppearance(mode, 'neutral');
+        const neutral = renderedPalette();
+        localEditor.applyAppearance(mode, 'pine');
+        const pine = renderedPalette();
+        return pine.chrome !== neutral.chrome && pine.panel !== neutral.panel && pine.review !== neutral.review
+          && pine.page === neutral.page;
+      });
       localEditor.applyAppearance('dark', 'pine');
       const themeRetained = document.documentElement.dataset.appearance === 'dark'
         && document.documentElement.dataset.accent === 'pine'
@@ -407,7 +421,7 @@ if (__EDITOR_PROOF__) {
 
       const bubbles = document.querySelectorAll('.floating-comment, .superdoc__right-sidebar').length;
       click('#review-done');
-      return { continuousScroll, scrollChecks: { comments: commentScrolling, changes: changeScrolling }, scrollScriptMs, stayed, opened: available, bubbles, stableComposer, draftRetained, themeRetained, composerReachable, contained, mounted,
+      return { continuousScroll, scrollChecks: { comments: commentScrolling, changes: changeScrolling }, scrollScriptMs, stayed, opened: available, bubbles, stableComposer, draftRetained, themeRetained, paletteVisible, composerReachable, contained, mounted,
         comments: comments.length, revisions: revisions.length, labels, closed: panel.hidden && document.activeElement === toggle,
         headerReachable: header.top >= document.querySelector('#tools').getBoundingClientRect().bottom - 1,
         panelStayedOpen: toggle.getAttribute('aria-expanded') === 'false', before };

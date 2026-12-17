@@ -63,7 +63,7 @@ body { margin: 0; background: var(--canvas); color: var(--ink); }
   font-family: inherit; font-size: 13px; font-weight: 600;
   padding: 6px 9px; min-height: 28px;
 }
-#review-toggle { position: relative; margin: 0 14px 0 6px; flex-shrink: 0; }
+#review-toggle { position: relative; margin: 0 14px 0 6px; flex-shrink: 0; color: var(--accent); }
 #review-toggle[aria-expanded="true"] { border-color: var(--line); background: var(--selected); }
 #review-toggle:hover, #review button:hover:not(:disabled) { background: var(--selected); }
 #review button:focus-visible, #review-toggle:focus-visible, #reply-text:focus-visible {
@@ -89,7 +89,7 @@ body { margin: 0; background: var(--canvas); color: var(--ink); }
   padding-inline: 2px; border-radius: 0; margin-bottom: -1px; color: var(--muted);
   border-bottom: 2px solid transparent;
 }
-#review [role="tab"][aria-selected="true"] { border-bottom-color: var(--accent); color: var(--ink); }
+#review [role="tab"][aria-selected="true"] { border-bottom-color: var(--accent); color: var(--accent); }
 .review-navigation { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px; padding-block: 6px; }
 .review-navigation > div { display: flex; gap: 2px; }
 #review .review-navigation button { font-size: 12px; padding: 3px 5px; }
@@ -104,10 +104,9 @@ body { margin: 0; background: var(--canvas); color: var(--ink); }
   border-bottom: 1px solid var(--line); padding: 8px 8px 10px; margin: 0; overflow-wrap: anywhere;
 }
 #review .review-item.is-active {
-  background: var(--raised); border-bottom-color: transparent; border-radius: 7px;
+  background: var(--selected); border-bottom-color: transparent; border-radius: 7px;
   box-shadow: inset 3px 0 0 var(--accent); padding-left: 12px;
 }
-#review .review-item.is-active:has(del, ins) { background: var(--selected); }
 #review .review-meta { font-size: 11px; line-height: 1.5; color: var(--muted); margin-bottom: 2px; }
 #review .review-card {
   display: block; width: 100%; text-align: left; border: 0; border-radius: 4px;

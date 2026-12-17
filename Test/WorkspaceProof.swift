@@ -69,9 +69,46 @@ final class WorkspaceProof: NSObject, NSApplicationDelegate {
             """, arguments: [:], contentWorld: .page)
         try await wait { workspace.reviewDraftPresent }
         guard documentWindow.frame == windowFrame else {
-            throw ProofError("Opening the document and reply changed the native window frame.")
+            throw ProofError("Opening the document and reply changed the native frame from \(windowFrame) to \(documentWindow.frame).")
         }
         FileHandle.standardOutput.write(Data("PASS: opening a document, Review and the draft status preserves the native window frame.\n".utf8))
+        let accentMenu = NSApp.mainMenu?.items.first(where: { $0.submenu?.title == "View" })?
+            .submenu?.item(withTitle: "Accent")?.submenu
+        var toolbarColors: [String] = []
+        for (title, accent) in [("Warm Neutral", "neutral"), ("Pine", "pine")] {
+            guard let item = accentMenu?.item(withTitle: title), let action = item.action,
+                  NSApp.sendAction(action, to: item.target, from: item),
+                  UserDefaults.standard.string(forKey: "editorAccent") == accent else {
+                throw ProofError("The native Accent menu did not apply its selection.")
+            }
+            for _ in 0..<50 {
+                let color = try await host.view.callAsyncJavaScript("""
+                    return document.documentElement.dataset.accent === accent
+                        ? getComputedStyle(document.querySelector('#tools')).backgroundColor : null;
+                    """, arguments: ["accent": accent], contentWorld: .page) as? String
+                if let color { toolbarColors.append(color); break }
+                try await Task.sleep(for: .milliseconds(40))
+            }
+        }
+        guard toolbarColors.count == 2, toolbarColors[0] != toolbarColors[1] else {
+            throw ProofError("Switching the native accent did not change the editor toolbar color.")
+        }
+        FileHandle.standardOutput.write(Data("PASS: the native Accent menu persists the choice and visibly changes the open editor.\n".utf8))
+        let aboutInfo = AboutInfo()
+        guard aboutInfo.editorSDK != "Unavailable", aboutInfo.docxEngine != "Unavailable",
+              aboutInfo.lastUpdate == AboutInfo(now: .distantFuture).lastUpdate,
+              let about = NSApp.mainMenu?.items.first?.submenu?.item(withTitle: "About SuperDoc Local"),
+              let aboutAction = about.action, NSApp.sendAction(aboutAction, to: about.target, from: about) else {
+            throw ProofError("Missing About action, editor versions or persisted first launch date.")
+        }
+        try await wait({ NSApp.orderedWindows.first?.title == "About SuperDoc Local" }, for: 5)
+        guard let aboutWindow = NSApp.orderedWindows.first,
+              NSApp.sendAction(aboutAction, to: about.target, from: about), NSApp.orderedWindows.first === aboutWindow,
+              workspace.ready, workspace.editor === host, workspace.reviewDraftPresent else {
+            throw ProofError("Opening About changed the document or its unfinished reply.")
+        }
+        aboutWindow.close()
+        FileHandle.standardOutput.write(Data("PASS: About opens one window with bundled versions and retains the document and reply.\n".utf8))
         let updateWindow = NSWindow(contentRect: NSRect(x: 40, y: 40, width: 400, height: 220),
                                     styleMask: [.titled], backing: .buffered, defer: false)
         updateWindow.isReleasedWhenClosed = false

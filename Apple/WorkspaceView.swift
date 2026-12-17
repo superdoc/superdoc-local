@@ -170,7 +170,7 @@ struct WorkspaceView: View {
                 Button("Try the Review Example", action: workspace.openSample)
                     .buttonStyle(.link).controlSize(.large)
                     .focusable().focused($welcomeAction, equals: .sample)
-
+                    .tint(palette.primary)
             }.padding(.top, 8)
         }
         .onAppear { welcomeAction = .open }
