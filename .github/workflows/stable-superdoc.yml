@@ -115,9 +115,16 @@ jobs:
           fi
           ./scripts/bootstrap.sh --build-only
           npm test
-          bash scripts/test-webkit.sh
+          SUPERDOC_LOCAL_PROOF_OUTPUT="$PWD/build/proof/review-roundtrip.docx" bash scripts/test-webkit.sh
           npm run test:corpus
           npm run test:stress
+      - name: Retain the synthetic Word round-trip input
+        uses: actions/upload-artifact@v7
+        with:
+          name: synthetic-review-roundtrip
+          path: build/proof/review-roundtrip.docx
+          if-no-files-found: error
+          retention-days: 7
 
   merge:
     needs: [propose, qualify]
