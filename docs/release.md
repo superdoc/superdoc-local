@@ -36,7 +36,7 @@ Qualify continuous VoiceOver spoken interaction, fresh-user and unaided first us
 
 Repeat the Word desktop review/resave/reopen checks on the release candidate. Record Word/macOS versions and exact input/output hashes. A successful app reopen alone is not Word desktop verification.
 
-For Proton, start with a locally available synthetic DOCX, edit and save offline, reopen in Word, reconnect, then verify the same Drive entry and its version history on a second physical device. Separately create concurrent offline edits and preserve both versions. The local app's Saved status does not assert cloud synchronization.
+For Proton and Google Drive, use locally available synthetic DOCX files and the native Finder picker. Confirm the same-file save and review round trip, then compare a web download with the saved file and check version history on the original entry. Verify an online-only open and a synced competing edit with Save a Copy recovery. For Proton, track the physical second-device offline and competing-edit checks separately from the Mac preview. The local app's Saved status confirms a file write.
 
 ## Signed packaging
 
@@ -133,3 +133,14 @@ After publication, another signed build 8 to 9 upgrade used the actual public HT
 Continuous spoken VoiceOver was not qualified: the native utility enabled its process, but the control runtime could not retrieve its output window. Speech was temporarily muted to avoid interrupting another application. VoiceOver and its speech preference were restored afterward. Existing keyboard, focus and accessibility-tree checks are separate evidence. A fresh-account and independent unaided-use pass also remain unverified. These limitations are carried in the preview release notes.
 
 On December 17, a separate, untouched build 9 upgraded from the public GitHub appcast and release asset. It installed and relaunched build 14. The installed executable, icon and editor matched the notarized archive, and Gatekeeper accepted the installed app. An anonymous clone of tag `v0.2.1` also bootstrapped successfully and generated the published icon.
+
+
+## Stable editor updates and the 0.2.2 Mac candidate
+
+The candidate uses SuperDoc 2.41.1. The [first dependency update](https://github.com/superdoc/superdoc-local/pull/3) passed the [automated native qualification](https://github.com/superdoc/superdoc-local/actions/runs/50136263842) and merged automatically. A subsequent [scheduled check](https://github.com/superdoc/superdoc-local/actions/runs/50140868015) found the current pin already matched the stable release.
+
+Apple accepted build 15 from source commit `1ca722447530063fb3828ab4488a5d687c6dbb9c` with notarization ID `63522412-d50a-4c59-9c0b-0fdaeeb2a15e`. The stapled ZIP passed signature and Gatekeeper checks and matched the draft asset with SHA-256 `20678eeeb4c36190798d1dcd3795ae1b34d0d0a8a7c0219be0dd6d8507d41f2a`. The [public download](https://github.com/superdoc/superdoc-local/releases/tag/v0.2.1) and live updater remain on 0.2.1.
+
+The [candidate Apple Silicon run](https://github.com/superdoc/superdoc-local/actions/runs/50136452961) passed native file and recovery tests, WebKit review, the four-fixture corpus and stress. The 61-thread, 5,005-logical-change fixture mounted 11 rows. The synthetic review export opened in Microsoft 365 Word for Windows 16.0.20625.20232. After saving and reopening in Word, the reply, accepted start time, rejected closing time, pending map-count change, header, table and image remained. Independent DOCX checks passed before and after Word. The input SHA-256 was `4471cecb5c5d84fd60f3b159aff32c83d8e381e5718fffd36d394b02b0996c26` and the Word-resaved SHA-256 was `b1e8a5a063670778361c04ca99d2c255fa004052f085dd3b6d611484fdce7fe9`.
+
+Open checks for build 15 include reopening the Word-resaved DOCX in the signed app, repeating the signed Proton and Google Drive Finder saves and recovery, fresh-account launch, unaided first use, spoken VoiceOver and installing through the signed update feed. The earlier provider and updater receipts above apply to their recorded builds. The separate second-device Proton check remains open.
