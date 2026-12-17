@@ -32,7 +32,7 @@ The complete four-fixture corpus passed on the subsequent run. The strengthened 
 
 Require Developer ID signing, hardened runtime, successful notarization/stapling and Gatekeeper verification on a fresh user account. Keep the existing bundle identifier. The included notarization script requires the verified release team and profile; there are no signing credentials in source.
 
-Qualify continuous VoiceOver spoken interaction, fresh-user and unaided first use independently before a production release. These remain unverified in this Mac developer preview. Signed updater upgrade/failure checks are described below. Desktop client/web sync checks have a narrower scope than physical second-device qualification; do not describe them as phone proof. Each phone editor requires its own physical-device qualification. The [signed and notarized 0.2.2 Mac preview](https://github.com/superdoc/superdoc-local/releases/tag/v0.2.2) defaults to manual checks. The next configured build enables periodic checks by default and honors any saved setting. Review the [update feed and checks](../updates/README.md) before distributing it.
+Qualify continuous VoiceOver spoken interaction, fresh-user and unaided first use independently before a production release. These remain unverified in this Mac developer preview. Signed updater upgrade/failure checks are described below. Desktop client/web sync checks have a narrower scope than physical second-device qualification; do not describe them as phone proof. Each phone editor requires its own physical-device qualification. The [signed and notarized 0.2.3 Mac preview](https://github.com/superdoc/superdoc-local/releases/tag/v0.2.3) enables periodic checks by default and honors any saved setting. Installation requires confirmation. Review the [update feed and checks](../updates/README.md) before distributing it.
 
 Repeat the Word desktop review/resave/reopen checks on the release candidate. Record Word/macOS versions and exact input/output hashes. A successful app reopen alone is not Word desktop verification.
 
@@ -151,3 +151,12 @@ The [Intel runtime check](https://github.com/superdoc/superdoc-local/actions/run
 - An isolated signed Sparkle feed upgraded the published build 14 to build 15, relaunched and passed Gatekeeper on the test account. The installed executable and editor matched the notarized ZIP. Keyboard navigation from launch to the review example passed. Public builds 9 and 14 also upgraded to 15 through the live HTTPS feed and public ZIP. Both relaunched. The installed executable and editor matched the public archive and Gatekeeper accepted the result.
 
 This Mac preview ships with the single-Mac provider and tested document results above. Fresh-account first use and physical second-device Proton sync remain open. Spoken VoiceOver was skipped for this preview. Prior tests of a provider-unavailable open used the builds recorded above.
+
+
+## 0.2.3 update checks
+
+Apple accepted notarization `2b30442f-e4f0-4c16-b208-baf6762db194` for build 16 from source commit `1f2e0d507323460a853e75bc1db652bf0a14c660`. The universal, stapled ZIP has SHA-256 `ae2e1f0e00b57330b77d4f9f74ed272c0dbe028b4e543ed367b9266f80d77a0f`. Its bundled editor matches 0.2.2 byte for byte.
+
+The update configuration requests a feed on launch with clean app preferences in an isolated test copy. An existing opt-out still suppresses automatic checks. The final signed archive enables checks by default, and a signed-build update dialog offers manual installation without an automatic installation option.
+
+An isolated Sparkle upgrade from public build 15 used the signed build 16 ZIP. An unavailable download left the document and reply open. After a successful download, **Return to Review** restored the unfinished reply and its focus. Posting that reply led to the unsaved document prompt. **Cancel** preserved the edit, and after saving a DOCX copy the upgrade installed and relaunched. The installed app matched the signed archive and passed Gatekeeper. Independent DOCX inspection found the posted reply in the saved copy. Build 16 reopened that DOCX and showed the reply in the original thread.
