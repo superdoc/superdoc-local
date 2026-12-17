@@ -5,7 +5,7 @@ Open a Word document, review it offline, and save it back to the same file.
 ## Try it
 
 1. Choose **Try the Review Example** in the welcome window.
-2. Use **Save a Copy** to put an editable copy in a folder you choose.
+2. Use **Save a Copy** and choose a folder. The app switches the example to your new file so you can keep editing and saving in the same window.
 3. Open **Review**. Reply to the comment, accept the proposed start time, reject the closing-time change, and leave the map-count change pending.
 4. Press **⌘S**. **Saved** confirms the file was written and read back.
 5. Open the saved DOCX in Word to continue working there.
@@ -22,7 +22,7 @@ You can open your own DOCX with **Open Word Document**, **⌘O**, drag and drop,
 
 ## Choose an appearance
 
-Open Appearance to choose **System**, **Light**, or **Dark** and switch between **Warm Neutral** and **Pine**. The setting changes the app around your document. Your place on the page, zoom, and unfinished replies stay in the editor.
+Choose **View → Appearance** to use **System**, **Light**, or **Dark** and switch between **Warm Neutral** and **Pine**. The setting changes the app around your document. Your place on the page, zoom, and unfinished replies stay in the editor.
 
 ## Use a file from Proton Drive or Google Drive
 

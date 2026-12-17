@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: '8,38 * * * *'
   workflow_dispatch:
+    inputs:
+      verify_intel:
+        description: Run a separate Intel Mac smoke test for this source ref
+        type: boolean
+        default: false
   pull_request:
     branches: [main]
     paths:
@@ -19,12 +24,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: stable-superdoc-${{ github.event.pull_request.number || 'update' }}
+  group: stable-superdoc-${{ inputs.verify_intel && 'intel' || github.event.pull_request.number || 'update' }}
   cancel-in-progress: false
 
 jobs:
   propose:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && !inputs.verify_intel
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -115,9 +120,38 @@ jobs:
           fi
           ./scripts/bootstrap.sh --build-only
           npm test
-          bash scripts/test-webkit.sh
+          SUPERDOC_LOCAL_PROOF_OUTPUT="$PWD/build/proof/review-roundtrip.docx" bash scripts/test-webkit.sh
           npm run test:corpus
           npm run test:stress
+      - name: Retain the synthetic Word round-trip input
+        uses: actions/upload-artifact@v7
+        with:
+          name: synthetic-review-roundtrip
+          path: build/proof/review-roundtrip.docx
+          if-no-files-found: error
+          retention-days: 7
+
+  intel:
+    name: Intel Mac runtime smoke test
+    if: github.event_name == 'workflow_dispatch' && inputs.verify_intel
+    runs-on: macos-15-intel
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Build and exercise the native editor on Intel
+        run: |
+          set -euo pipefail
+          [[ "$(uname -m)" == x86_64 ]]
+          sw_vers
+          node scripts/stable-superdoc.mjs --check-pin
+          ./scripts/bootstrap.sh --build-only
+          npm test
+          bash scripts/test-webkit.sh
 
   merge:
     needs: [propose, qualify]
