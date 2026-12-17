@@ -6,7 +6,7 @@ This does not relicense dependencies. The lockfile records the resolved dependen
 
 | Component | Pinned version | License / source |
 | --- | --- | --- |
-| SuperDoc editor | 2.41.0 | AGPLv3 or separate commercial terms. [Licensing](https://docs.superdoc.dev/resources/license/) |
+| SuperDoc editor | Pinned in package-lock.json | AGPLv3 or separate commercial terms. [Licensing](https://docs.superdoc.dev/resources/license/) |
 | DOCX Engine | Resolved by package-lock.json | Proprietary, separately licensed. [Canonical Engine terms](https://docs.superdoc.dev/resources/docx-engine-license/) |
 | fflate | 0.8.2 | MIT, notice included in installed package |
 | TanStack Virtual Core | 3.22.1 | MIT, notice included in installed package and compiled app |

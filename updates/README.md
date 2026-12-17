@@ -4,6 +4,8 @@ The release feed is [appcast.xml](https://raw.githubusercontent.com/superdoc/sup
 
 Source builds keep updates unconfigured. For a release, provide `SUPERDOC_LOCAL_UPDATE_FEED` and `SUPERDOC_LOCAL_UPDATE_KEY` during the build. The feed URL is public; the EdDSA public key belongs in the app. Keep its private signing key in the release operator's Keychain, outside this repository. Automatic checks default off, and system profiling and automatic downloads are disabled.
 
+The [stable SuperDoc workflow](../.github/workflows/stable-superdoc.yml) checks npm's promoted `latest` editor version twice per hour. It opens a dependency PR with an exact pin and lockfile, runs the native Mac checks, and merges the tested commit only while the pin and base are current. A failed build, unavailable native runner, or registry error leaves the passing pin on `main`. Use GitHub Actions to inspect or rerun the checks. Signed Mac packages and appcast changes use the release steps below.
+
 After `scripts/notarize-mac.sh` succeeds, use the pinned Sparkle `generate_appcast` tool under `build/vendor/sparkle/bin/` to prepare the update entry and archive signature. Preserve existing entries, match the archive URL to the GitHub release asset, and confirm its version, minimum macOS version, signature and byte length. Keep generated candidates under ignored `build/` until reviewed. Never advertise an ad hoc or unnotarized archive.
 
 Before publishing an entry, exercise an older/newer signed build upgrade, unsaved document and reply protection, cancelled installation, and rejected or unavailable downloads. Read back the published feed and asset, then verify Check for Updates against those actual destinations. The feed contains release metadata only, with no document or user data.
