@@ -149,9 +149,24 @@ struct WorkspaceView: View {
                 .font(.body).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 .frame(maxWidth: 340)
             VStack(spacing: 10) {
-                primaryButton("Open Word Document", action: workspace.chooseFile)
-                    .controlSize(.large)
-                    .focusable().focused($welcomeAction, equals: .open)
+                Button(action: workspace.chooseFile) {
+                    Text("Open Word Document")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(palette.onPrimary)
+                        .padding(.horizontal, 18)
+                        .frame(minHeight: 36)
+                        .background(palette.primary, in: .rect(cornerRadius: 8))
+                        .overlay {
+                            if welcomeAction == .open {
+                                RoundedRectangle(cornerRadius: 10)
+                                    .strokeBorder(palette.primary, lineWidth: 2)
+                                    .padding(-4)
+                                    .allowsHitTesting(false)
+                            }
+                        }
+                }
+                .buttonStyle(.plain)
+                .focusable().focused($welcomeAction, equals: .open)
                 Button("Try the Review Example", action: workspace.openSample)
                     .buttonStyle(.link).controlSize(.large)
                     .focusable().focused($welcomeAction, equals: .sample)
