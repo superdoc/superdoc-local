@@ -1,0 +1,155 @@
+name: Stable SuperDoc editor
+
+on:
+  schedule:
+    - cron: '8,38 * * * *'
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/stable-superdoc.yml'
+      - 'Apple/**'
+      - 'Editor/**'
+      - 'Test/**'
+      - 'scripts/**'
+      - 'fixtures/**'
+      - 'package*.json'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stable-superdoc-${{ github.event.pull_request.number || 'update' }}
+  cancel-in-progress: false
+
+jobs:
+  propose:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      version: ${{ steps.propose.outputs.version }}
+      head: ${{ steps.propose.outputs.head }}
+      base: ${{ steps.propose.outputs.base }}
+      pr: ${{ steps.propose.outputs.pr }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Open or refresh the stable dependency PR
+        id: propose
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(node scripts/stable-superdoc.mjs)
+          if [[ -z "$version" ]]; then exit 0; fi
+          base=$(git rev-parse HEAD)
+          branch="codex/superdoc-stable-$version"
+          subject="Pin SuperDoc to stable $version"
+          bot_email='41898282+github-actions[bot]@users.noreply.github.com'
+          remote=$(git ls-remote origin "refs/heads/$branch" | cut -f1)
+          if [[ -n "$remote" ]]; then
+            git fetch origin "refs/heads/$branch"
+            old_base=$(git rev-parse "$remote^")
+            # Refresh only a single dependency commit previously made by this workflow.
+            [[ "$(git show -s --format=%ae "$remote")" == "$bot_email" ]]
+            [[ "$(git show -s --format=%s "$remote")" == "$subject" ]]
+            [[ "$(git diff --name-only "$old_base" "$remote")" == $'package-lock.json\npackage.json' ]]
+            git merge-base --is-ancestor "$old_base" "$base"
+          fi
+
+          if [[ -n "$remote" && "$old_base" == "$base" ]]; then
+            head=$remote
+          else
+            git switch -c "$branch"
+            npm install --package-lock-only --save-exact --ignore-scripts --no-audit --no-fund "superdoc@$version"
+            node scripts/stable-superdoc.mjs --check-pin
+            git add package.json package-lock.json
+            git -c user.name='github-actions[bot]' -c user.email="$bot_email" commit -m "$subject"
+            head=$(git rev-parse HEAD)
+            git push --force-with-lease="refs/heads/$branch:$remote" origin "HEAD:refs/heads/$branch"
+          fi
+
+          pr=$(gh pr list --base main --head "$branch" --state open --json number --jq '.[0].number // empty')
+          if [[ -z "$pr" ]]; then
+            printf 'Pin the editor and lockfile to the stable npm release. The scheduled workflow runs the native Mac checks before merging.\n' > "$RUNNER_TEMP/pr.md"
+            gh pr create --base main --head "$branch" --title "$subject" --body-file "$RUNNER_TEMP/pr.md"
+            pr=$(gh pr list --base main --head "$branch" --state open --json number --jq '.[0].number // empty')
+          fi
+          [[ "$pr" =~ ^[0-9]+$ ]]
+          printf 'version=%s\nhead=%s\nbase=%s\npr=%s\n' "$version" "$head" "$base" "$pr" >> "$GITHUB_OUTPUT"
+
+  qualify:
+    name: Native Mac qualification
+    needs: propose
+    if: >-
+      !cancelled() && ((github.event_name == 'pull_request' && !startsWith(github.head_ref, 'codex/superdoc-stable-')) ||
+      (needs.propose.result == 'success' && needs.propose.outputs.head != ''))
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.propose.outputs.head || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Verify the pin, Mac build and native workflows
+        env:
+          EXPECTED_VERSION: ${{ needs.propose.outputs.version }}
+        run: |
+          set -euo pipefail
+          node --test Test/StableSuperDoc.test.mjs
+          node scripts/stable-superdoc.mjs --check-pin
+          if [[ -n "$EXPECTED_VERSION" ]]; then
+            [[ "$(node -p 'require("./package.json").dependencies.superdoc')" == "$EXPECTED_VERSION" ]]
+          fi
+          ./scripts/bootstrap.sh --build-only
+          npm test
+          bash scripts/test-webkit.sh
+          npm run test:corpus
+          npm run test:stress
+
+  merge:
+    needs: [propose, qualify]
+    if: github.event_name != 'pull_request' && needs.propose.outputs.pr != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.propose.outputs.base }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Merge the tested commit while it is current
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.propose.outputs.version }}
+          TESTED_HEAD: ${{ needs.propose.outputs.head }}
+          TESTED_BASE: ${{ needs.propose.outputs.base }}
+          PR: ${{ needs.propose.outputs.pr }}
+        run: |
+          set -euo pipefail
+          if [[ "$(node scripts/stable-superdoc.mjs)" != "$VERSION" ]]; then
+            echo 'The stable tag changed during qualification. The next run will check it.'
+            exit 1
+          fi
+          if [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" != "$TESTED_BASE" ]]; then
+            echo 'Main changed during qualification. The next run will refresh and retest the PR.'
+            exit 1
+          fi
+          gh pr merge "$PR" --merge --match-head-commit "$TESTED_HEAD"

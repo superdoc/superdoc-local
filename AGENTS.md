@@ -6,7 +6,7 @@ This is a macOS 15+ SwiftUI/WebKit DOCX editor. Read README.md first.
 - Tests: `npm test`, `bash scripts/test-webkit.sh`, `npm run test:corpus`, `npm run test:stress`.
 - The WebKit proofs open foreground native test windows. Do not run them concurrently.
 - Run native rendering checks on an unlocked Mac with the proof window visible. A hidden/locked session can suspend WebKit rendering; record that as a test hold, not an application regression or a pass.
-- SuperDoc is pinned to 2.41.0. Use the v2 public controllers and verify installed types before changing integration code.
+- The SuperDoc pin is shared by the manifest and lockfile. Use the v2 public controllers and verify installed types before changing integration code. The stable update workflow merges a pin only after native checks pass. Signing and publishing remain separate release steps.
 - Review is application-owned. Keep `ui.comments: false`; never switch to built-in bubbles or inspect rendered document marks to determine document identity.
 - Review is one continuous vertical list, with no pagination or More controls. Use the pinned TanStack Virtual Core adapter to bound mounted rows, preserve focused/selected items, and support keyboard access across the whole list. Verify small and dense inputs, distant selection, variable row heights and drafts during scrolling.
 - Preserve `{ id, story }` targets, mutation receipts, serialized saves, revision checks, readback and comment-only dirty tracking.
