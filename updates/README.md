@@ -1,6 +1,6 @@
 # Mac update feed
 
-The release feed is [appcast.xml](https://raw.githubusercontent.com/superdoc/superdoc-local/main/updates/appcast.xml). It advertises the notarized Mac preview, version 0.2.0 build 9. Signed upgrades from build 4 to 8 and from 8 to 9 passed using isolated local feeds. A missing download failed safely. Public-feed delivery is checked separately after publication.
+The release feed is [appcast.xml](https://raw.githubusercontent.com/superdoc/superdoc-local/main/updates/appcast.xml). It advertises the notarized Mac preview, version 0.2.0 build 9. Signed upgrades from build 4 to 8 and from 8 to 9 passed using isolated local feeds. A missing download failed safely. After publication, a separate build 8 to 9 upgrade passed against this public feed and the GitHub release asset, including download, installation, relaunch and installed-executable comparison.
 
 Source builds keep updates unconfigured. For a release, provide `SUPERDOC_LOCAL_UPDATE_FEED` and `SUPERDOC_LOCAL_UPDATE_KEY` during the build. The feed URL is public; the EdDSA public key belongs in the app. Keep its private signing key in the release operator's Keychain, outside this repository. Automatic checks default off, and system profiling and automatic downloads are disabled.
 
