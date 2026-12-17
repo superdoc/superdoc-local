@@ -45,3 +45,11 @@ SUPERDOC_LOCAL_SIGN_IDENTITY='Developer ID Application: your verified identity' 
 ```
 
 Use `scripts/notarize-mac.sh` with the documented environment variables in that script. Review dependency distribution terms and preserve bundled notices. Do not pass credentials in shell history or commit them.
+
+## Word desktop return check
+
+The synthetic merged-table export was opened and resaved in Microsoft 365 Word 2611, build 16.0.20625.20232 (64-bit). Visual inspection confirmed the accepted 9:00 a.m. start, original noon closing, pending two/five replacement, native reply, header, image, footer and merged table with distinct East/West cells. The Word-resaved file passed independent OOXML preservation checks and reopened in the Mac WebKit proof with both comment entries and the remaining logical revision.
+
+A separate bounded Word UI session completed Save As, close and reopen. Inspected reopened-document and native-comment screenshots confirmed the same review state. The returned saved file passed independent OOXML checks, including original embedded PNG bytes. A subsequent optional read-only inspection encountered a file-lock tool error after the requested checks; no additional editing was attempted. Both verification desktops were deallocated and all returned receipt hashes matched. The earlier About-dialog tool exception did not establish close/reopen proof; the second session supplies that evidence.
+
+These observations apply to the synthetic merged-table fixture and tested versions. Production signing, physical second-device Proton, continuous spoken VoiceOver and fresh-user qualification remain separate gates.
