@@ -68,7 +68,8 @@ struct WorkspaceView: View {
                 HStack(spacing: 10) {
                     if let mark = Self.mark {
                         Image(nsImage: mark).resizable().interpolation(.high).scaledToFit()
-                            .frame(width: 17, height: 19).accessibilityHidden(true)
+                            .frame(width: 17, height: 19)
+                            .clipShape(.rect(cornerRadius: 4)).accessibilityHidden(true)
                     }
                     Text(workspace.name)
                         .font(.callout.weight(.semibold))

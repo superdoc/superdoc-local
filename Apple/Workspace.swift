@@ -74,8 +74,12 @@ final class Workspace: NSObject, ObservableObject, NSApplicationDelegate, NSWind
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
         window.isMovableByWindowBackground = true
+        window.isReleasedWhenClosed = false
         window.minSize = NSSize(width: 620, height: 480)
-        window.contentView = NSHostingView(rootView: WorkspaceView(workspace: self))
+        // The AppKit window owns its size as WebKit, status banners and Review change.
+        let content = NSHostingView(rootView: WorkspaceView(workspace: self))
+        content.sizingOptions = []
+        window.contentView = content
         window.delegate = self
         self.window = window
         NSApp.appearance = appearance.native

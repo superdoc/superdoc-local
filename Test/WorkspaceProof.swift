@@ -39,6 +39,8 @@ final class WorkspaceProof: NSObject, NSApplicationDelegate {
         let workspace = Workspace(recoveryStore: store)
         self.workspace = workspace
         workspace.applicationDidFinishLaunching(notification)
+        guard let documentWindow = NSApp.orderedWindows.first else { throw ProofError("Missing native document window.") }
+        let windowFrame = documentWindow.frame
         guard let fixture = Bundle.main.url(forResource: "Review example", withExtension: "docx") else {
             throw ProofError("Missing synthetic native fixture.")
         }
@@ -66,6 +68,10 @@ final class WorkspaceProof: NSObject, NSApplicationDelegate {
             input.dispatchEvent(new Event('input', { bubbles: true }));
             """, arguments: [:], contentWorld: .page)
         try await wait { workspace.reviewDraftPresent }
+        guard documentWindow.frame == windowFrame else {
+            throw ProofError("Opening the document and reply changed the native window frame.")
+        }
+        FileHandle.standardOutput.write(Data("PASS: opening a document, Review and the draft status preserves the native window frame.\n".utf8))
         let updateWindow = NSWindow(contentRect: NSRect(x: 40, y: 40, width: 400, height: 220),
                                     styleMask: [.titled], backing: .buffered, defer: false)
         updateWindow.isReleasedWhenClosed = false
