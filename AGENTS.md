@@ -8,6 +8,7 @@ This is a macOS 15+ SwiftUI/WebKit DOCX editor. Read README.md first.
 - SuperDoc is pinned to 2.41.0. Use the v2 public controllers and verify installed types before changing integration code.
 - Review is application-owned. Keep `ui.comments: false`; never switch to built-in bubbles or inspect rendered document marks to determine document identity.
 - Preserve `{ id, story }` targets, mutation receipts, serialized saves, revision checks, readback and comment-only dirty tracking.
+- WebKit termination must clear unavailable in-memory drafts and detach its completed recovery checkpoint. Opening another document must retain that unrecovered copy. The default WebKit suite also exercises the real native workspace with isolated recovery storage.
 - Keep replies in native DOCX threads. Unposted drafts stay in memory and must be confirmed before leaving.
 - No accounts, document telemetry, remote document assets or collaboration backend. Proton's client owns sync and Drive encryption.
 - Use only synthetic fixtures in source. Keep private documents, recordings, credentials and internal release history out of Git.

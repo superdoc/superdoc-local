@@ -2,7 +2,7 @@ import AppKit
 import Sparkle
 
 @MainActor
-final class UpdateController: NSObject, SPUUpdaterDelegate {
+final class UpdateController: NSObject, SPUUpdaterDelegate, NSMenuItemValidation {
     private var controller: SPUStandardUpdaterController?
     var prepareInstallation: ((@escaping () -> Void) -> Void)?
     private var pendingInstall: (() -> Void)?
@@ -38,6 +38,16 @@ final class UpdateController: NSObject, SPUUpdaterDelegate {
     }
 
     var automaticallyChecks: Bool { controller?.updater.automaticallyChecksForUpdates ?? false }
+
+    func validateMenuItem(_ item: NSMenuItem) -> Bool {
+        if item.action == #selector(installPending) { return pendingInstall != nil }
+        if item.action == #selector(toggleAutomatic(_:)) {
+            item.state = automaticallyChecks ? .on : .off
+            return controller != nil
+        }
+        if item.action == #selector(check) { return controller?.updater.canCheckForUpdates ?? true }
+        return true
+    }
 
     func updater(_ updater: SPUUpdater, shouldPostponeRelaunchForUpdate item: SUAppcastItem,
                  untilInvokingBlock installHandler: @escaping () -> Void) -> Bool {

@@ -22,3 +22,10 @@ Test minimum/normal/wide windows, light/dark, 75/100/125/200% editor zoom, lower
 Continuous VoiceOver spoken review and unaided first use are separate manual release checks. Native accessibility-tree inspection does not establish either. Keep unverified checks visible in the release record.
 
 Use only synthetic fixtures and captures in public reports. Local quickstarts have no telemetry or analytics. Performance observations must identify hardware, versions, task and waits; do not treat a total scripted run as a pure load-time measurement.
+
+
+## Native editor termination
+
+The default WebKit suite also runs the production native workspace with an isolated recovery directory and temporary Keychain service. It posts a synthetic reply, waits for an encrypted checkpoint, creates an unposted draft, and deterministically delivers the WebKit termination delegate callback. The host must clear unavailable draft state, expose recovery, retain the completed checkpoint, and allow opening a new document without deleting that copy. The recovered DOCX is independently inspected for the posted reply and absence of the unposted draft. This deterministic callback proof is separate from terminating the actual packaged app’s WebContent process.
+
+The same native regression now interrupts a pending export before delivering termination, then attempts late dirty/draft messages from the old bridge. The source must remain unchanged, the crash explanation must remain actionable, and replacement must retain the last completed checkpoint. The export error is explicit test fault injection, separate from a real engine failure.

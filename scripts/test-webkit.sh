@@ -20,3 +20,32 @@ if [[ "${SUPERDOC_LOCAL_STRESS:-0}" != "1" ]]; then
 elif [[ "${SUPERDOC_LOCAL_PRIVATE_STRESS:-0}" != "1" ]]; then
     python3 scripts/check-stress.py "$destination" "$fixture"
 fi
+
+if [[ "${SUPERDOC_LOCAL_WORKSPACE_PROOF:-1}" == "1" && "${SUPERDOC_LOCAL_STRESS:-0}" != "1" ]]; then
+    bash scripts/fetch-sparkle.sh
+    workspace_app="$root/WorkspaceProof.app"
+    mkdir -p "$workspace_app/Contents/MacOS" "$workspace_app/Contents/Resources" "$workspace_app/Contents/Frameworks"
+    sed -e 's/SuperDocLocal/WorkspaceProof/g' \
+        -e 's/SuperDoc Local/SuperDoc Local Workspace Proof/g' \
+        -e 's/dev\.superdoc\.local/dev.superdoc.local.workspace-proof/' \
+        Apple/Info.plist > "$workspace_app/Contents/Info.plist"
+    cp build/proof-editor/editor.html "$workspace_app/Contents/Resources/"
+    cp "fixtures/Review example.docx" "$workspace_app/Contents/Resources/"
+    ditto build/vendor/sparkle/Sparkle.framework "$workspace_app/Contents/Frameworks/Sparkle.framework"
+    swiftc -parse-as-library -swift-version 6 \
+        Apple/FileStore.swift Apple/RecoveryStore.swift Apple/UpdateController.swift \
+        Apple/EditorWebView.swift Apple/WorkspaceView.swift Apple/Workspace.swift Test/WorkspaceProof.swift \
+        -F build/vendor/sparkle -framework Sparkle -Xlinker -rpath -Xlinker @executable_path/../Frameworks \
+        -o "$workspace_app/Contents/MacOS/WorkspaceProof"
+    "$workspace_app/Contents/MacOS/WorkspaceProof" "$root/workspace-recovered.docx"
+    python3 - "$root/workspace-recovered.docx" <<'PYCHECK'
+import sys, zipfile
+from xml.etree import ElementTree as ET
+with zipfile.ZipFile(sys.argv[1]) as doc:
+    comments = ET.fromstring(doc.read('word/comments.xml'))
+    text = ''.join(comments.itertext())
+assert 'Comment-only edit proof.' in text
+assert 'Unposted crash proof draft' not in text
+print('PASS: recovered DOCX includes the posted reply, with no unposted draft.')
+PYCHECK
+fi

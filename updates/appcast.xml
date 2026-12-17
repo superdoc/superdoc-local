@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+  <channel>
+    <title>SuperDoc Local updates</title>
+    <link>https://github.com/superdoc/superdoc-local</link>
+    <description>Signed updates for SuperDoc Local on macOS.</description>
+    <language>en</language>
+    <sparkle:bundleIdentifier>dev.superdoc.local</sparkle:bundleIdentifier>
+  </channel>
+</rss>

@@ -53,3 +53,17 @@ The synthetic merged-table export was opened and resaved in Microsoft 365 Word 2
 A separate bounded Word UI session completed Save As, close and reopen. Inspected reopened-document and native-comment screenshots confirmed the same review state. The returned saved file passed independent OOXML checks, including original embedded PNG bytes. A subsequent optional read-only inspection encountered a file-lock tool error after the requested checks; no additional editing was attempted. Both verification desktops were deallocated and all returned receipt hashes matched. The earlier About-dialog tool exception did not establish close/reopen proof; the second session supplies that evidence.
 
 These observations apply to the synthetic merged-table fixture and tested versions. Production signing, physical second-device Proton, continuous spoken VoiceOver and fresh-user qualification remain separate gates.
+
+
+## Native recovery regression and signing setup
+
+A packaged-app check reproduced a deadlock after WebKit terminated with an unposted reply: Discard Draft called the closed editor and prevented reopening. The host now clears the unavailable draft state, explains that unposted text was lost, and retains the completed recovery copy independently of the failed session. Opening a new document must not delete it. The default WebKit suite includes this native workspace regression using isolated recovery and Keychain storage, plus independent inspection of the recovered DOCX. Its deterministic delegate callback is not a substitute for the packaged process-termination check.
+
+Signed builds accept an optional `SUPERDOC_LOCAL_SIGN_KEYCHAIN` path for an authorized release Keychain and explicitly request Apple timestamps. Notarization can use `SUPERDOC_LOCAL_NOTARY_PROFILE`, or the dedicated team API credential variables `SUPERDOC_LOCAL_NOTARY_KEY`, `SUPERDOC_LOCAL_NOTARY_KEY_ID` and `SUPERDOC_LOCAL_NOTARY_ISSUER`. Key files stay outside the repository. The [update feed](../updates/README.md) is prepared but advertises no binary until qualification passes.
+
+
+Packaged native verification after rebuilding the public source terminated the unique SuperDoc Local WebContent process with a synthetic unposted reply. The error explicitly reported the unavailable reply, and Try the Review Example reopened successfully without a stale draft dialog. Update menu validation disabled automatic checks in an unconfigured preview and Install Downloaded Update when no installation was pending. The Developer ID signed artifact still requires its own repeat of these checks.
+
+The native regression also injects a delayed export failure during Save, delivers termination, and attempts late bridge messages. It checks the unchanged source digest, retained checkpoint, unavailable draft notice and successful document replacement. This injection is not a claim that a real engine export failed.
+
+For this revision, bootstrap and the universal native build passed, file/encrypted-recovery tests passed, and the full WebKit suite passed with the native interrupted-Save regression. The actual packaged WebContent termination check above used an ad hoc build. Notarization and the remaining physical-device, updater, spoken-accessibility and fresh-user gates are not established by these results.

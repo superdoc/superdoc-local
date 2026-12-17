@@ -34,7 +34,7 @@ fi
 sdk="$(xcrun --sdk macosx --show-sdk-path)"
 for arch in arm64 x86_64; do
     swiftc -sdk "$sdk" -target "$arch-apple-macosx15.0" -swift-version 6 -O \
-        Apple/FileStore.swift Apple/RecoveryStore.swift Apple/UpdateController.swift Apple/EditorWebView.swift Apple/WorkspaceView.swift Apple/main.swift -F build/vendor/sparkle -framework Sparkle -Xlinker -rpath -Xlinker @executable_path/../Frameworks -o "build/macos/editor-$arch"
+        Apple/FileStore.swift Apple/RecoveryStore.swift Apple/UpdateController.swift Apple/EditorWebView.swift Apple/WorkspaceView.swift Apple/Workspace.swift Apple/main.swift -F build/vendor/sparkle -framework Sparkle -Xlinker -rpath -Xlinker @executable_path/../Frameworks -o "build/macos/editor-$arch"
 done
 lipo -create build/macos/editor-arm64 build/macos/editor-x86_64 -output "$app/Contents/MacOS/SuperDocLocal"
 mkdir -p "$app/Contents/Resources/Notices"
@@ -47,10 +47,17 @@ if [[ -d node_modules/@superdoc/docx-engine/THIRD_PARTY_NOTICES ]]; then
     cp -R node_modules/@superdoc/docx-engine/THIRD_PARTY_NOTICES "$app/Contents/Resources/Notices/"
 fi
 framework="$app/Contents/Frameworks/Sparkle.framework/Versions/B"
+signing_args=(--force --sign "${SUPERDOC_LOCAL_SIGN_IDENTITY:--}" --options runtime)
+if [[ "${SUPERDOC_LOCAL_SIGN_IDENTITY:--}" != "-" ]]; then
+    signing_args+=(--timestamp)
+    if [[ -n "${SUPERDOC_LOCAL_SIGN_KEYCHAIN:-}" ]]; then
+        signing_args+=(--keychain "$SUPERDOC_LOCAL_SIGN_KEYCHAIN")
+    fi
+fi
 for component in XPCServices/Installer.xpc XPCServices/Downloader.xpc Autoupdate Updater.app; do
-    codesign --force --sign "${SUPERDOC_LOCAL_SIGN_IDENTITY:--}" --options runtime --preserve-metadata=entitlements "$framework/$component"
+    codesign "${signing_args[@]}" --preserve-metadata=entitlements "$framework/$component"
 done
-codesign --force --sign "${SUPERDOC_LOCAL_SIGN_IDENTITY:--}" --options runtime "$app/Contents/Frameworks/Sparkle.framework"
+codesign "${signing_args[@]}" "$app/Contents/Frameworks/Sparkle.framework"
 entitlements="Apple/Sandbox.plist"
 if [[ "${SUPERDOC_LOCAL_SIGN_IDENTITY:--}" == "-" ]]; then
     # Sparkle requires development-only library validation relaxation for ad hoc builds.
@@ -64,6 +71,6 @@ with open(sys.argv[1], "wb") as destination:
     plistlib.dump(values, destination)
 PYENT
 fi
-codesign --force --sign "${SUPERDOC_LOCAL_SIGN_IDENTITY:--}" --options runtime --entitlements "$entitlements" "$app"
+codesign "${signing_args[@]}" --entitlements "$entitlements" "$app"
 codesign --verify --strict "$app"
 printf 'Built %s\n' "$app"

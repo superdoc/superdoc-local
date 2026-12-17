@@ -7,14 +7,26 @@ cd "$(dirname "$0")/.."
 : "${SUPERDOC_LOCAL_BUILD_NUMBER:?Set a monotonically increasing release build number}"
 : "${SUPERDOC_LOCAL_UPDATE_FEED:?Set the approved HTTPS update feed}"
 : "${SUPERDOC_LOCAL_UPDATE_KEY:?Set the Sparkle EdDSA public key}"
-: "${SUPERDOC_LOCAL_NOTARY_PROFILE:?Set the existing notarytool Keychain profile on this Mac}"
+notary_auth=()
+if [[ -n "${SUPERDOC_LOCAL_NOTARY_PROFILE:-}" ]]; then
+    notary_auth=(--keychain-profile "$SUPERDOC_LOCAL_NOTARY_PROFILE")
+else
+    : "${SUPERDOC_LOCAL_NOTARY_KEY:?Set a notarytool Keychain profile, or a dedicated API key file}"
+    : "${SUPERDOC_LOCAL_NOTARY_KEY_ID:?Set the dedicated API key ID}"
+    : "${SUPERDOC_LOCAL_NOTARY_ISSUER:?Set the team API key issuer ID}"
+    notary_auth=(--key "$SUPERDOC_LOCAL_NOTARY_KEY" --key-id "$SUPERDOC_LOCAL_NOTARY_KEY_ID" --issuer "$SUPERDOC_LOCAL_NOTARY_ISSUER")
+fi
 [[ "$SUPERDOC_LOCAL_SIGN_IDENTITY" == "Developer ID Application:"* ]] || {
     echo "A Developer ID Application identity is required." >&2
     exit 1
 }
 [[ -z "$(git status --porcelain)" ]] || { echo "Use a clean checkout." >&2; exit 1; }
-security find-identity -v -p codesigning | grep -F -- "$SUPERDOC_LOCAL_SIGN_IDENTITY" >/dev/null
-xcrun notarytool history --keychain-profile "$SUPERDOC_LOCAL_NOTARY_PROFILE" --output-format json >/dev/null
+identity_check=(security find-identity -v -p codesigning)
+if [[ -n "${SUPERDOC_LOCAL_SIGN_KEYCHAIN:-}" ]]; then
+    identity_check+=("$SUPERDOC_LOCAL_SIGN_KEYCHAIN")
+fi
+"${identity_check[@]}" | grep -F -- "$SUPERDOC_LOCAL_SIGN_IDENTITY" >/dev/null
+xcrun notarytool history "${notary_auth[@]}" --output-format json >/dev/null
 
 out="build/releases/$(git rev-parse --short=12 HEAD)-$(date -u +%Y%m%dT%H%M%SZ)"
 mkdir -p "$out"
@@ -34,7 +46,7 @@ grep -Fx "TeamIdentifier=$SUPERDOC_LOCAL_TEAM_ID" "$out/signing.txt" >/dev/null
 
 submission="$out/notary-input.zip"
 ditto -c -k --keepParent "$app" "$submission"
-xcrun notarytool submit "$submission" --keychain-profile "$SUPERDOC_LOCAL_NOTARY_PROFILE" --wait --output-format json >"$out/notarization.json"
+xcrun notarytool submit "$submission" "${notary_auth[@]}" --wait --output-format json >"$out/notarization.json"
 node -e "const r=require(process.argv[1]); if (r.status !== 'Accepted') { console.error(r); process.exit(1); }" "$(pwd)/$out/notarization.json"
 xcrun stapler staple "$app"
 xcrun stapler validate "$app"

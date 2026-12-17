@@ -14,6 +14,8 @@ Comments and Changes live in the same custom panel. Selecting marked text opens 
 
 Review uses 50-item pages on long documents. Its header, paging controls and reply composer stay outside the scrolling queue. Closing Review preserves your unfinished reply. Unposted drafts are held in memory only; quit and file switching ask before discarding them.
 
+If the editor crashes, unposted reply text is lost. The app explains this and keeps Recover Edits and opening files available. Completed recovery copies remain available when you open another document.
+
 Use **⌃⌘R** to toggle Review. Tab moves through its controls, Space activates a focused decision, and Escape closes the panel.
 
 You can open your own DOCX with **Open Word Document**, **⌘O**, drag and drop, or Finder’s **Open With** menu.
