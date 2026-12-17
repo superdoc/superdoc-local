@@ -5,7 +5,7 @@ Open a Word document, review it offline, and save it back to the same file.
 ## Try it
 
 1. Choose **Try the Review Example** in the welcome window.
-2. Use **Save a Copy** and choose a folder. The app switches the example to your new file so you can keep editing and saving in the same window.
+2. Use **Save Example…** and choose a folder. The app switches the example to your new file so you can keep editing and saving in the same window.
 3. Open **Review**. Reply to the comment, accept the proposed start time, reject the closing-time change, and leave the map-count change pending.
 4. Press **⌘S**. **Saved** confirms the file was written and read back.
 5. Open the saved DOCX in Word to continue working there.
@@ -19,6 +19,8 @@ If the editor crashes, unposted reply text is lost. The app explains this and ke
 Use **⌃⌘R** to toggle Review. Tab moves through its controls, Space activates a focused decision, and Escape closes the panel.
 
 You can open your own DOCX with **Open Word Document**, **⌘O**, drag and drop, or Finder’s **Open With** menu.
+
+Use **Insert Image** in the toolbar to choose a local PNG or JPEG. The image is embedded when you save the DOCX.
 
 ## Choose an appearance
 

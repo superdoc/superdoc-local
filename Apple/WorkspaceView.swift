@@ -20,7 +20,7 @@ struct WorkspaceView: View {
     var body: some View {
         VStack(spacing: 0) {
             if workspace.ready { fileHeader }
-            if let message = workspace.problem {
+            if let message = workspace.problem ?? workspace.imageProblem {
                 HStack(alignment: .center, spacing: 12) {
                     Image(systemName: "exclamationmark.triangle").foregroundStyle(palette.warningInk).accessibilityHidden(true)
                     Text(message).font(.callout).foregroundStyle(palette.warningInk).fixedSize(horizontal: false, vertical: true)
@@ -28,7 +28,15 @@ struct WorkspaceView: View {
                     Spacer()
                     if workspace.canRecover { Button("Recover Edits…", action: workspace.showRecovery) }
                     if workspace.canRetryOpen { Button("Retry", action: workspace.retryOpen) }
-                    if workspace.ready { primaryButton("Save a Copy…", action: workspace.saveCopy) }
+                    if workspace.problem == nil {
+                        Button("Dismiss") { workspace.imageProblem = nil }
+                    } else if workspace.ready {
+                        if workspace.canSaveCopySeparately {
+                            primaryButton("Save a Copy…", action: workspace.saveCopy)
+                        } else {
+                            primaryButton(workspace.saveTitle, action: workspace.save)
+                        }
+                    }
                 }
                 .padding(.horizontal, 18).padding(.vertical, 10)
                 .padding(.top, workspace.ready ? 0 : 30)
@@ -71,7 +79,7 @@ struct WorkspaceView: View {
                             .frame(width: 17, height: 19)
                             .clipShape(.rect(cornerRadius: 4)).accessibilityHidden(true)
                     }
-                    Text(workspace.name)
+                    Text(workspace.isReviewExample ? "Review example" : workspace.name)
                         .font(.callout.weight(.semibold))
                         .lineLimit(1).truncationMode(.middle)
                         .help(workspace.name)
@@ -89,7 +97,9 @@ struct WorkspaceView: View {
                     if geometry.size.width < 760 {
                         Menu {
                             Button("Open…", action: workspace.chooseFile)
-                            Button("Save a Copy…", action: workspace.saveCopy)
+                            if workspace.canSaveCopySeparately {
+                                Button("Save a Copy…", action: workspace.saveCopy)
+                            }
                         } label: {
                             Label("File actions", systemImage: "ellipsis")
                         }
@@ -97,9 +107,11 @@ struct WorkspaceView: View {
                         .fixedSize()
                     } else {
                         Button("Open…", action: workspace.chooseFile)
-                        Button("Save a Copy…", action: workspace.saveCopy)
+                        if workspace.canSaveCopySeparately {
+                            Button("Save a Copy…", action: workspace.saveCopy)
+                        }
                     }
-                    primaryButton("Save", action: workspace.save)
+                    primaryButton(workspace.saveTitle, action: workspace.save)
                 }
                 .buttonStyle(.borderless)
                 .font(.callout.weight(.medium))
@@ -109,14 +121,14 @@ struct WorkspaceView: View {
                 .disabled(workspace.busy)
             }
             .frame(height: 49)
-            if workspace.reviewDraftPresent || !workspace.recoveryStatus.isEmpty {
+            if workspace.reviewDraftPresent || (workspace.dirty && workspace.recoveryWarning != nil) {
                 HStack(spacing: 13) {
                     if workspace.reviewDraftPresent {
                         Text("Unposted reply").help("Return to Review to post and save your reply.")
                             .accessibilityLabel("Unposted reply. Return to Review to post and save it.")
                     }
-                    if !workspace.recoveryStatus.isEmpty {
-                        Text(workspace.recoveryStatus).lineLimit(1).help(workspace.recoveryStatus)
+                    if workspace.dirty, let warning = workspace.recoveryWarning {
+                        Text(warning).lineLimit(1).help(warning)
                     }
                     Spacer()
                 }

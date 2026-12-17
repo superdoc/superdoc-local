@@ -1,4 +1,6 @@
+import AppKit
 import Foundation
+import UniformTypeIdentifiers
 import WebKit
 
 struct ExportedDocument {
@@ -10,6 +12,7 @@ struct ExportedDocument {
 final class EditorWebView: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
     let view: WKWebView
     var onMessage: ((String, [String: Any]) -> Void)?
+    var canChooseImage: () -> Bool = { false }
     private var pending: SelectedDocument?
     private var startupURL: URL?
     private var snapshotTask: Task<ExportedDocument, Error>?
@@ -122,6 +125,30 @@ final class EditorWebView: NSObject, WKNavigationDelegate, WKUIDelegate, WKScrip
         let isInitial = startupURL != nil && navigation.targetFrame?.isMainFrame == true
             && navigation.request.url == startupURL
         decisionHandler(isInitial ? .allow : .cancel)
+    }
+
+    func webView(_ webView: WKWebView, runOpenPanelWith parameters: WKOpenPanelParameters,
+                 initiatedByFrame frame: WKFrameInfo,
+                 completionHandler: @escaping @MainActor @Sendable ([URL]?) -> Void) {
+        guard webView === view, frame.isMainFrame, editorBooted, canChooseImage(),
+              let window = view.window, window.attachedSheet == nil else {
+            completionHandler(nil)
+            return
+        }
+        let panel = NSOpenPanel()
+        panel.title = "Insert Image"
+        panel.prompt = "Insert"
+        panel.allowedContentTypes = [.png, .jpeg]
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = false
+        panel.beginSheetModal(for: window) { [weak self, weak window] result in
+            guard result == .OK, let self, let window, self.view.window === window,
+                  self.editorBooted, self.canChooseImage(), let url = panel.url else {
+                completionHandler(nil)
+                return
+            }
+            completionHandler([url])
+        }
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {

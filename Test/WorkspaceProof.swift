@@ -47,13 +47,25 @@ final class WorkspaceProof: NSObject, NSApplicationDelegate {
         let source = root.appendingPathComponent("source.docx")
         try FileManager.default.copyItem(at: fixture, to: source)
         let original = try FileStore.read(source).digest
+        workspace.openSample()
+        try await wait { workspace.ready && !workspace.busy }
+        guard workspace.isReviewExample, workspace.saveTitle == "Save Example…",
+              !workspace.canSaveCopySeparately, documentWindow.representedURL == nil else {
+            throw ProofError("The bundled example must make its first save explicit.")
+        }
         workspace.open(source)
         try await wait { workspace.ready && !workspace.busy }
+        guard workspace.saveTitle == "Save", workspace.canSaveCopySeparately,
+              documentWindow.representedURL?.resolvingSymlinksInPath() == source.resolvingSymlinksInPath() else {
+            throw ProofError("A selected file must offer an in-place save and a separate copy action.")
+        }
         let host = workspace.editor
         _ = try await host.view.callAsyncJavaScript("return await localProof.commentOnly();", arguments: [:], contentWorld: .page)
-        try await wait { workspace.dirty && workspace.recoveryStatus == "Recovery copy secured" }
+        try await wait { workspace.dirty && (try? store.documents().count) == 1 }
         let checkpoint = try store.documents()
-        guard checkpoint.count == 1 else { throw ProofError("Missing secured recovery checkpoint.") }
+        guard checkpoint.count == 1, workspace.recoveryWarning == nil else {
+            throw ProofError("A successful recovery checkpoint must be retained silently.")
+        }
         _ = try await host.view.callAsyncJavaScript("""
             localEditor.showReview();
             document.querySelector('#comments-tab').click();

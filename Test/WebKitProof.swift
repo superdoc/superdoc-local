@@ -37,7 +37,7 @@ final class Proof: NSObject, NSApplicationDelegate {
             let host = try await open(selected)
             let result = try await invoke("return await localProof.customReview(100);", host)
             guard result["bubbles"] as? Int == 0, result["continuousScroll"] as? Bool == true, (result["mounted"] as? Int ?? 999) <= 50,
-                  ["draftRetained", "themeRetained", "paletteVisible", "stableComposer", "composerReachable", "contained"].allSatisfy({ result[$0] as? Bool == true }) else {
+                  ["draftRetained", "themeRetained", "paletteVisible", "toolbarAnchored", "stableComposer", "composerReachable", "contained"].allSatisfy({ result[$0] as? Bool == true }) else {
                 throw ProofError("Dense custom review regression failed: " + String(describing: result))
             }
             proofLog("PASS: dense continuous review rows=\(result["mounted"] ?? "?") comments=\(result["comments"] ?? "?") revisions=\(result["revisions"] ?? "?") elapsed=\(start.duration(to: .now)) scrollScriptMsIncludingWaits=\(result["scrollScriptMs"] ?? "?")")
@@ -64,7 +64,7 @@ final class Proof: NSObject, NSApplicationDelegate {
             try await Task.sleep(for: .milliseconds(250))
             let panel = try await invoke("return await localProof.customReview(\(zoom));", reviewHost)
             proofLog("Custom review at \(width) / \(zoom)%: \(panel)")
-            guard ["opened", "stableComposer", "draftRetained", "themeRetained", "paletteVisible", "composerReachable", "contained", "closed", "headerReachable", "continuousScroll"].allSatisfy({ panel[$0] as? Bool == true }),
+            guard ["opened", "stableComposer", "draftRetained", "themeRetained", "paletteVisible", "toolbarAnchored", "composerReachable", "contained", "closed", "headerReachable", "continuousScroll"].allSatisfy({ panel[$0] as? Bool == true }),
                   panel["bubbles"] as? Int == 0, (panel["mounted"] as? Int ?? 999) <= 50 else {
                 throw ProofError("Custom review lost its composer, draft, bounds, focus or exclusive ownership.")
             }
@@ -96,6 +96,9 @@ final class Proof: NSObject, NSApplicationDelegate {
         }
         proofLog("PASS: comment-only dirty state, revision protection and clean confirmation.")
         let host = try await open(selected)
+        let images = try await invoke("return await localProof.imageInput();", host)
+        guard images["validated"] as? Bool == true else { throw ProofError("Local image validation failed.") }
+        proofLog("PASS: PNG and JPEG convert to local image data and damaged files are rejected.")
         let before = try await invoke("return await localProof.inspect();", host)
         proofLog("Initial review state: \(before)")
         guard before["comments"] as? Int == 1, (before["revisions"] as? Int ?? 0) >= 3 else { throw ProofError("Missing original review state.") }
