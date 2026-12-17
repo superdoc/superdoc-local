@@ -187,8 +187,16 @@ function applyLayout(change) {
     removeEventListener('keydown', cancel, options);
   });
 }
+let toolbarMeasurement = 0;
 new ResizeObserver(() => {
-  document.documentElement.style.setProperty('--tools-height', tools.offsetHeight + 'px');
+  cancelAnimationFrame(toolbarMeasurement);
+  toolbarMeasurement = requestAnimationFrame(() => {
+    const root = document.documentElement;
+    const height = `${tools.offsetHeight}px`;
+    if (root.style.getPropertyValue('--tools-height') !== height) {
+      root.style.setProperty('--tools-height', height);
+    }
+  });
 }).observe(tools);
 
 globalThis.localEditor = {
