@@ -47,9 +47,9 @@ new MutationObserver(() => {
   }
 }).observe(toolbar, { childList: true, subtree: true });
 
-// A right-click outside an editable passage can otherwise offer WebKit Reload.
-// Let SuperDoc handle the event before suppressing the browser default.
-document.querySelector('#document').addEventListener('contextmenu', event => event.preventDefault());
+// Give the SDK first use of the event, then suppress WebKit's Reload menu
+// throughout the editor, including its toolbar and review chrome.
+window.addEventListener('contextmenu', event => event.preventDefault());
 const mime = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 const send = message => globalThis.webkit?.messageHandlers?.localEditor?.postMessage(message);
 let editor;
@@ -447,6 +447,9 @@ if (__EDITOR_PROOF__) {
     },
     async createResolve() {
       const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+      const chromeContextMenu = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2 });
+      tools.dispatchEvent(chromeContextMenu);
+      if (!chromeContextMenu.defaultPrevented) throw new Error('Editor chrome exposed the browser context menu.');
       const match = await editor.activeEditor.doc.query.match({ select: { type: 'text', pattern: 'Harbour trail restoration' }, require: 'exactlyOne' });
       const result = await editor.ui.selection.applyAndWait(match.items[0].target);
       if (!(result.ok ?? result.success)) throw new Error('Selection could not be applied.');
