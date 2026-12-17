@@ -28,11 +28,10 @@
       <p id="review-selection-note"></p>
       <p id="review-status" role="status" aria-live="polite"></p>
     </div>
+    <p id="review-loading"></p>
     <div id="review-content" role="tabpanel" aria-labelledby="comments-tab">
-      <p id="review-loading"></p>
-      <div id="review-list" aria-label="Review items"></div>
+      <div id="review-list" role="list" aria-label="Review items"></div>
     </div>
-    <nav id="review-paging" class="review-paging" aria-label="Comment list navigation" hidden><button type="button" id="review-page-back">Previous comments</button><span id="review-page-label"></span><button type="button" id="review-page-next">More comments</button></nav>
     <form id="reply-form" hidden>
       <label id="reply-label" for="reply-text">Reply to thread</label>
       <textarea id="reply-text" rows="3" placeholder="Write a reply…"></textarea>

@@ -31,9 +31,13 @@ const result = await build({
 const escapeScript = value => value.replace(/<\/script/gi, '<\\/script');
 const script = result.outputFiles.find(file => file.path.endsWith('.js')).text;
 const css = result.outputFiles.find(file => file.path.endsWith('.css')).text;
+const proofErrors = proof ? `
+addEventListener('error', event => webkit.messageHandlers.localEditor.postMessage({type:'error', message:'Proof script: ' + event.message}));
+addEventListener('unhandledrejection', event => webkit.messageHandlers.localEditor.postMessage({type:'error', message:'Proof rejection: ' + String(event.reason?.message || event.reason)}));
+` : '';
 const template = await readFile('Editor/index.html', 'utf8');
 await mkdir(output, { recursive: true });
 await writeFile(join(output, 'editor.html'), template
   .replace('<!--styles-->', () => '<style>' + css.replace(/<\/style/gi, '<\\/style') + '</style>')
-  .replace('<!--script-->', () => '<script>' + escapeScript('globalThis.packagedWorkers=' + JSON.stringify(workers) + ';' + script) + '</script>'));
+  .replace('<!--script-->', () => '<script>' + escapeScript(proofErrors + 'globalThis.packagedWorkers=' + JSON.stringify(workers) + ';' + script) + '</script>'));
 console.log('Built the offline editor and ' + Object.keys(workers).length + ' local worker assets.');

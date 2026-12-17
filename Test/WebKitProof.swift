@@ -36,11 +36,11 @@ final class Proof: NSObject, NSApplicationDelegate {
             let start = ContinuousClock.now
             let host = try await open(selected)
             let result = try await invoke("return await localProof.customReview(100);", host)
-            guard result["bubbles"] as? Int == 0, result["paging"] as? Bool == true, (result["mounted"] as? Int ?? 999) <= 50,
+            guard result["bubbles"] as? Int == 0, result["continuousScroll"] as? Bool == true, (result["mounted"] as? Int ?? 999) <= 50,
                   ["draftRetained", "stableComposer", "composerReachable", "contained"].allSatisfy({ result[$0] as? Bool == true }) else {
                 throw ProofError("Dense custom review regression failed: " + String(describing: result))
             }
-            proofLog("PASS: dense review rows=\(result["mounted"] ?? "?") comments=\(result["comments"] ?? "?") revisions=\(result["revisions"] ?? "?") elapsed=\(start.duration(to: .now)) pagingMs=\(result["pagingMs"] ?? "?")")
+            proofLog("PASS: dense continuous review rows=\(result["mounted"] ?? "?") comments=\(result["comments"] ?? "?") revisions=\(result["revisions"] ?? "?") elapsed=\(start.duration(to: .now)) scrollScriptMsIncludingWaits=\(result["scrollScriptMs"] ?? "?")")
             if ProcessInfo.processInfo.environment["SUPERDOC_LOCAL_PRIVATE_STRESS"] != "1" {
                 _ = try await invoke("return await localProof.storyDecision();", host)
                 let snapshot = try await host.snapshot()
@@ -64,7 +64,7 @@ final class Proof: NSObject, NSApplicationDelegate {
             try await Task.sleep(for: .milliseconds(250))
             let panel = try await invoke("return await localProof.customReview(\(zoom));", reviewHost)
             proofLog("Custom review at \(width) / \(zoom)%: \(panel)")
-            guard ["opened", "stableComposer", "draftRetained", "composerReachable", "contained", "closed", "headerReachable", "paging"].allSatisfy({ panel[$0] as? Bool == true }),
+            guard ["opened", "stableComposer", "draftRetained", "composerReachable", "contained", "closed", "headerReachable", "continuousScroll"].allSatisfy({ panel[$0] as? Bool == true }),
                   panel["bubbles"] as? Int == 0, (panel["mounted"] as? Int ?? 999) <= 50 else {
                 throw ProofError("Custom review lost its composer, draft, bounds, focus or exclusive ownership.")
             }
@@ -172,6 +172,13 @@ final class Proof: NSObject, NSApplicationDelegate {
         window?.contentView = host.view
         window?.makeKeyAndOrderFront(nil)
         NSApplication.shared.activate(ignoringOtherApps: true)
+        let visibilityDeadline = ContinuousClock.now + .seconds(5)
+        while window?.occlusionState.contains(.visible) != true && ContinuousClock.now < visibilityDeadline {
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        guard window?.occlusionState.contains(.visible) == true else {
+            throw ProofError("The native proof window is hidden. Unlock the Mac and keep the verification window visible, then retry.")
+        }
         try host.load(file)
         let deadline = ContinuousClock.now + .seconds(90)
         while !opened && failure == nil && ContinuousClock.now < deadline {

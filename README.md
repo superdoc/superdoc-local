@@ -19,6 +19,8 @@ The output is a universal, sandboxed Mac app with a local ad hoc signature. Inte
 
 This is a **Mac developer preview**. Start with the included example or a copy of your file. Distribution signing, notarization, a configured update feed and physical second-device Proton qualification are not included in this source handoff.
 
+Review uses a continuous vertical list with no pagination. Final large-document scrolling and keyboard qualification for this revision is pending. See the [verification record](docs/release.md) for completed checks and remaining limits.
+
 ## Try the review workflow
 
 1. Open the review example and use **Save a Copy** to create your own editable copy. You can also open a DOCX from Finder with **Open With**.
@@ -44,7 +46,7 @@ swiftc -swift-version 6 Apple/RecoveryStore.swift Test/RecoveryProof.swift -o bu
 
 This test uses an isolated temporary directory and a temporary Keychain item, then removes both. The native app additionally supports crash recovery and Sparkle updates. The build fetches pinned Sparkle 2.11.0 from its official GitHub release and verifies its archive SHA-256. An ad hoc development build disables library validation to load the ad hoc framework. Developer ID release builds retain library validation.
 
-The corpus covers lists, footers, merged cells, images, page breaks and a later-page comment thread. WebKit checks exercise the actual custom review controls, draft retention, bounded pagination, save/export/reopen, comment-only dirty state and blocked network requests. The stress fixture adds 10,000 synthetic revision marks, long author names and 60 more threads. Run native WebKit checks sequentially because they use foreground windows.
+The corpus covers lists, footers, merged cells, images, page breaks and a later-page comment thread. WebKit checks exercise the actual custom review controls, draft retention, continuous list scrolling with bounded rendering, save/export/reopen, comment-only dirty state and blocked network requests. The stress fixture adds 10,000 synthetic revision marks, long author names and 60 more threads. Run native WebKit checks sequentially because they use foreground windows.
 
 The default WebKit command also checks the native workspace after an editor termination. It uses an isolated temporary recovery directory and Keychain service. Posted replies stay in the completed recovery copy, unposted drafts are identified as lost, and opening another file retains the unrecovered copy.
 

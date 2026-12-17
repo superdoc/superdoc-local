@@ -1,6 +1,6 @@
 // Application-owned review UI. Document identity, selection and mutations stay
 // on the pinned public v2 controllers. No document DOM/mark introspection.
-const PAGE_SIZE = 50;
+import { Virtualizer, observeElementRect, observeElementOffset, elementScroll, defaultRangeExtractor } from '@tanstack/virtual-core';
 const idOf = item => item.id ?? item.commentId;
 const targetOf = item => ({ id: idOf(item), ...(item.address?.story ? { story: item.address.story } : {}) });
 const keyOf = item => JSON.stringify([idOf(item), item.address?.story ?? null]);
@@ -17,11 +17,11 @@ export function mountReview(ui, layoutChanged, draftChanged = () => {}) {
   const form = $('#reply-form'), post = $('#reply-post'), cancel = $('#reply-cancel');
   const tabs = [...panel.querySelectorAll('[role="tab"]')];
   const previous = $('#review-previous'), next = $('#review-next');
-  const pageBack = $('#review-page-back'), pageNext = $('#review-page-next');
-  const paging = $('#review-paging');
-  const start = $('#review-new'), pageLabel = $('#review-page-label');
+  const viewport = $('#review-content'), start = $('#review-new');
   const drafts = new Map(), rows = new Map(), disposers = [];
-  let threads, changes, tab = 'comments', page = 0, selected = null;
+  const scrollPositions = new Map();
+  let threads, changes, tab = 'comments', selected = null;
+  let listItems = [], listKeys = [], keySignature = '', rowFrame = 0, drawingRows = false, keyboardTarget = null;
   let pending = false, disposed = false, scheduled = false, capture = null, composerKey = null;
   let activeComments = null, activeChange = null, selection = null;
   let focusAfterDecision = null;
@@ -31,13 +31,79 @@ export function mountReview(ui, layoutChanged, draftChanged = () => {}) {
     node.addEventListener(event, fn, options);
     disposers.push(() => node.removeEventListener(event, fn, options));
   };
-  // Row listeners are owned by their row and collected when a page is evicted.
+  // Row listeners are collected when a row leaves the virtual window.
   const rowButton = (label, fn, className = '') => {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.className = className;
     b.addEventListener('click', fn); return b;
   };
   const roots = () => (threads?.items ?? []).filter(t => !t.parentCommentId && !t.isInternal && !t.trackedChange);
   const items = () => tab === 'comments' ? roots() : changes?.items ?? [];
+  const virtualizer = new Virtualizer({
+    count: 0, getScrollElement: () => viewport, estimateSize: () => 180,
+    observeElementRect, observeElementOffset, scrollToFn: elementScroll,
+    getItemKey: index => listKeys[index], gap: 10, paddingEnd: 12, overscan: 4,
+    onChange: () => scheduleRows(),
+  });
+  const stopVirtualizer = virtualizer._didMount();
+  virtualizer._willUpdate();
+  function scheduleRows() {
+    if (disposed || rowFrame) return;
+    rowFrame = requestAnimationFrame(() => { rowFrame = 0; renderRows(); });
+  }
+  function updateList(data) {
+    listItems = data;
+    const keys = data.map(item => tab + keyOf(item)), signature = JSON.stringify(keys);
+    const changed = signature !== keySignature;
+    if (changed) { listKeys = keys; keySignature = signature; }
+    const focused = document.activeElement?.closest('.review-item')?.dataset.reviewIdentity;
+    const pinned = [focused, keyboardTarget, selected ? tab + selected : null].map(key => listKeys.indexOf(key)).filter(index => index >= 0);
+    virtualizer.setOptions({ ...virtualizer.options, count: data.length,
+      ...(changed ? { getItemKey: index => keys[index] } : {}),
+      useCachedMeasurements: panel.hidden,
+      rangeExtractor: range => [...new Set([...defaultRangeExtractor(range).slice(0, 47), ...pinned])].sort((a, b) => a - b),
+    });
+    virtualizer._willUpdate();
+    renderRows();
+  }
+  function renderRows() {
+    if (disposed || drawingRows) return;
+    drawingRows = true;
+    try {
+      virtualizer._willUpdate();
+      const visible = virtualizer.getVirtualItems(), keep = new Set(visible.map(item => item.key));
+      for (const [key, row] of rows) if (!keep.has(key)) { row.root.remove(); rows.delete(key); }
+      virtualizer.measureElement(null);
+      list.style.height = `${virtualizer.getTotalSize()}px`;
+      let cursor = list.firstElementChild;
+      for (const position of visible) {
+        const item = listItems[position.index]; if (!item) continue;
+        const row = rows.get(position.key) ?? makeRow(item);
+        rows.set(position.key, row); updateRow(row, item);
+        row.root.dataset.index = String(position.index);
+        row.root.dataset.reviewIdentity = position.key;
+        row.root.setAttribute('aria-posinset', String(position.index + 1));
+        row.root.setAttribute('aria-setsize', String(listItems.length));
+        row.root.style.transform = `translateY(${position.start}px)`;
+        if (row.root !== cursor) list.insertBefore(row.root, cursor); else cursor = cursor.nextElementSibling;
+        virtualizer.measureElement(row.root);
+      }
+      list.style.height = `${virtualizer.getTotalSize()}px`;
+    } finally { drawingRows = false; }
+  }
+  function revealRow(index, focus = false, last = false) {
+    if (index < 0 || index >= listItems.length) return;
+    // Mount a keyboard target before scrollToIndex settles its measurements.
+    if (focus) keyboardTarget = listKeys[index];
+    updateList(listItems);
+    virtualizer.scrollToIndex(index, { align: 'auto' });
+    renderRows();
+    if (focus) {
+      const row = rows.get(listKeys[index]);
+      const controls = row?.root.querySelectorAll('button:not(:disabled)');
+      (last ? controls?.[controls.length - 1] : row?.show)?.focus({ preventScroll: true });
+      keyboardTarget = null;
+    }
+  }
   const note = (message, kind = 'error') => { if (!disposed) { feedbackKind = kind; status.textContent = message; } };
   const clearCompletedFeedback = () => { if (feedbackKind === 'success') note('', null); };
   const publishDrafts = () => draftChanged([...drafts.values()].some(value => value.trim().length > 0));
@@ -48,6 +114,7 @@ export function mountReview(ui, layoutChanged, draftChanged = () => {}) {
     }
   }
   function open(opened, focus = false) {
+    virtualizer.setOptions({ ...virtualizer.options, useCachedMeasurements: !opened });
     panel.hidden = !opened;
     toggle.setAttribute('aria-expanded', String(opened));
     $('#workspace').classList.toggle('review-open', opened);
@@ -58,14 +125,16 @@ export function mountReview(ui, layoutChanged, draftChanged = () => {}) {
   function chooseTab(value) {
     if (pending) return;
     clearCompletedFeedback();
-    saveDraft(); tab = value; page = 0; selected = null; capture = null; render();
+    scrollPositions.set(tab, viewport.scrollTop);
+    saveDraft(); tab = value; selected = null; capture = null; render();
+    virtualizer.scrollToOffset(scrollPositions.get(tab) ?? 0);
   }
   function select(item, kind = tab, reveal = false) {
     if (kind !== tab || keyOf(item) !== selected) clearCompletedFeedback();
     saveDraft(); capture = null; tab = kind; selected = keyOf(item);
     const index = items().findIndex(x => keyOf(x) === selected);
-    if (index >= 0) page = Math.floor(index / PAGE_SIZE);
     open(true); render();
+    revealRow(index);
     if (reveal) void show(item, kind);
   }
   async function show(item, kind) {
@@ -95,7 +164,7 @@ export function mountReview(ui, layoutChanged, draftChanged = () => {}) {
     const neighbor = oldItems[index + 1] ?? oldItems[index - 1];
     await mutate(() => ui.trackChanges[action + 'Async'](targetOf(item)), action === 'accept' ? 'Change accepted.' : 'Change rejected.', () => {
       focusAfterDecision = neighbor ? keyOf(neighbor) : 'heading';
-      if (neighbor) { selected = keyOf(neighbor); page = Math.floor(Math.max(0, index === oldItems.length - 1 ? index - 1 : index) / PAGE_SIZE); }
+      if (neighbor) selected = keyOf(neighbor);
     });
   }
   function updateComposer() {
@@ -148,7 +217,7 @@ export function mountReview(ui, layoutChanged, draftChanged = () => {}) {
   }
   function makeRow(item) {
     const root = document.createElement('article'), meta = document.createElement('div');
-    root.className = 'review-item'; meta.className = 'review-meta';
+    root.className = 'review-item'; root.setAttribute('role', 'listitem'); meta.className = 'review-meta';
     const entry = { root, meta, item };
     const showButton = rowButton('', () => select(entry.item, tab, true), 'review-card');
     const actions = document.createElement('div'); actions.className = 'revision-actions';
@@ -180,34 +249,19 @@ export function mountReview(ui, layoutChanged, draftChanged = () => {}) {
     }
     $('#review-content').setAttribute('aria-labelledby', tab === 'comments' ? 'comments-tab' : 'changes-tab');
     const data = items(), snapshot = tab === 'comments' ? threads : changes;
-    const pages = Math.max(1, Math.ceil(data.length / PAGE_SIZE)); page = Math.max(0, Math.min(page, pages - 1));
-    const wanted = data.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE), keep = new Set(wanted.map(t => tab + keyOf(t)));
-    for (const [key, row] of rows) if (!keep.has(key)) { row.root.remove(); rows.delete(key); }
-    let cursor = list.firstElementChild;
-    for (const item of wanted) {
-      const key = tab + keyOf(item), row = rows.get(key) ?? makeRow(item); rows.set(key, row); updateRow(row, item);
-      if (row.root !== cursor) list.insertBefore(row.root, cursor); else cursor = cursor.nextElementSibling;
-    }
     const phase = snapshot?.listStatus;
     $('#review-loading').textContent = phase === 'error' ? 'Could not load review items. Reopen this document to retry.' : phase !== 'ready' ? (data.length ? 'Updating review items…' : 'Loading review items…') : !data.length ? (tab === 'comments' ? 'No comments.' : 'No pending changes.') : '';
-    const category = tab === 'comments' ? 'comments' : 'changes';
-    const pagingHadFocus = paging.contains(document.activeElement);
-    paging.hidden = pages <= 1;
-    paging.setAttribute('aria-label', tab === 'comments' ? 'Comment list navigation' : 'Tracked change list navigation');
-    pageBack.textContent = `Previous ${category}`;
-    pageNext.textContent = `More ${category}`;
-    pageLabel.textContent = data.length ? `${page * PAGE_SIZE + 1}–${Math.min((page + 1) * PAGE_SIZE, data.length)} of ${data.length}${phase === 'ready' ? '' : ' loaded'} ${category}` : '';
-    pageBack.disabled = pending || page === 0; pageNext.disabled = pending || page === pages - 1;
-    if (paging.hidden && pagingHadFocus && !panel.hidden) (list.querySelector('.review-card') ?? done).focus({ preventScroll: true });
     previous.disabled = next.disabled = pending || tab !== 'changes' || phase !== 'ready' || !data.length;
     previous.hidden = next.hidden = tab !== 'changes';
     start.disabled = pending || (!capture && (!selection || selection.empty));
     $('#review-selection-note').textContent = start.disabled && !pending ? 'Select document text to add a comment.' : '';
     updateComposer();
+    updateList(data);
     if (focusAfterDecision && phase === 'ready') {
+      if (focusAfterDecision !== 'heading') revealRow(data.findIndex(item => keyOf(item) === focusAfterDecision));
       const row = rows.get('changes' + focusAfterDecision);
       if (row || focusAfterDecision === 'heading') {
-        (row?.show ?? done).focus({ preventScroll: true }); row?.root.scrollIntoView({ block: 'nearest' }); focusAfterDecision = null;
+        (row?.show ?? done).focus({ preventScroll: true }); focusAfterDecision = null;
       }
     }
   }
@@ -249,7 +303,20 @@ export function mountReview(ui, layoutChanged, draftChanged = () => {}) {
     }
   });
   for (const t of tabs) listen(t, 'click', () => chooseTab(t.dataset.reviewTab));
-  for (const [b, step] of [[pageBack, -1], [pageNext, 1]]) listen(b, 'click', () => { page += step; render(); list.scrollTop = 0; });
+  listen(list, 'focusin', () => updateList(listItems));
+  listen(list, 'focusout', () => queueMicrotask(() => { if (!disposed) updateList(listItems); }));
+  listen(list, 'keydown', event => {
+    const row = event.target.closest('.review-item'); if (!row || pending) return;
+    const index = listKeys.indexOf(row.dataset.reviewIdentity);
+    const controls = [...row.querySelectorAll('button:not(:disabled)')];
+    if (event.key === 'Tab' && ((!event.shiftKey && event.target === controls.at(-1) && index < listItems.length - 1) ||
+        (event.shiftKey && event.target === controls[0] && index > 0))) {
+      event.preventDefault(); revealRow(index + (event.shiftKey ? -1 : 1), true, event.shiftKey);
+    } else if (event.target.classList.contains('review-card') && ['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
+      event.preventDefault();
+      revealRow(event.key === 'Home' ? 0 : event.key === 'End' ? listItems.length - 1 : index + (event.key === 'ArrowDown' ? 1 : -1), true);
+    }
+  });
   for (const [b, method] of [[previous, 'navigatePrevious'], [next, 'navigateNext']]) listen(b, 'click', async () => {
     if (pending) return;
     try {
@@ -282,6 +349,6 @@ export function mountReview(ui, layoutChanged, draftChanged = () => {}) {
   return {
     show() { open(true, true); },
     discardDrafts() { drafts.clear(); composer.value = ''; capture = null; publishDrafts(); render(); },
-    dispose() { disposed = true; disposers.forEach(fn => fn()); drafts.clear(); rows.clear(); draftChanged(false); panel.hidden = true; toggle.setAttribute('aria-expanded', 'false'); $('#workspace').classList.remove('review-open'); list.replaceChildren(); },
+    dispose() { disposed = true; cancelAnimationFrame(rowFrame); stopVirtualizer(); disposers.forEach(fn => fn()); drafts.clear(); rows.clear(); draftChanged(false); panel.hidden = true; toggle.setAttribute('aria-expanded', 'false'); $('#workspace').classList.remove('review-open'); list.replaceChildren(); list.style.height = ''; },
   };
 }

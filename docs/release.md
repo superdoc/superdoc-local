@@ -83,8 +83,10 @@ Apple notarization is a separate pending service result. Each submission now kee
 
 After the provider-guidance change, all four synthetic corpus fixtures passed again, including native interrupted-Save recovery on every fixture. The actual signed-export Word return file also reopened in the WebKit proof with both comments and the pending logical revision. File/recovery checks passed. These source checks do not replace the final signed-candidate UI and distribution checks above.
 
-## Review list navigation
+## Continuous review list
 
-Review batches no longer use document-page wording. Lists of 50 or fewer items show no navigation footer. Longer lists use Previous comments / More comments or Previous changes / More changes, with the item range and category. The existing WebKit checks assert both categories, hidden small-list navigation and forward/back batch navigation on the dense fixture while keeping at most 50 rows mounted. Native review captures now explicitly reopen the panel before taking their screenshot.
+The review panel now uses one continuous vertical list. This supersedes the earlier paginated preview and its category-specific More controls. TanStack Virtual Core 3.22.1 measures variable-height rows and limits mounted cards while retaining focused and selected items. The application still owns drafts and presentation; native SuperDoc controllers own document identities and mutations.
 
-Both the full WebKit/native recovery suite and dense review suite passed after this navigation correction. Native screenshots were inspected with the panel open: the short list had no footer; the dense list had category-specific controls and a settled range. The dense pass recorded 5,005 logical revisions, 61 comment records and 50 mounted rows. The forward/back timing is a local scripted observation, not a general performance guarantee.
+The existing WebKit proof now checks scrolling through both lists, distant controller selection, non-overlapping cards, bounded mounting, logical accessibility positions, keyboard Home/End/reverse Tab and draft/focus retention while scrolling. Native rendering checks require an unlocked Mac and a visible proof window. The proof reports a hidden-window prerequisite separately from an editor failure.
+
+A signed local preview passed a manual reply, accept, reject and Save a Copy loop. Independent DOCX inspection retained the reply and intended revision state. The latest bundle, syntax and file/encrypted-recovery checks passed. Final continuous-list/dense native checks and new distribution qualification are pending an unlocked GUI session. Prior paginated preview checks do not establish that new qualification.

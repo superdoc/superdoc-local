@@ -230,24 +230,46 @@ if (__EDITOR_PROOF__) {
       const root = comments.find(t => !t.parentCommentId && !t.isInternal && !t.trackedChange);
       const toggle = document.querySelector('#review-toggle'), panel = document.querySelector('#review');
       const click = selector => { const node = document.querySelector(selector); if (!node) throw new Error('Missing control ' + selector); node.click(); };
-      const checkPaging = (category, count) => {
-        const nav = document.querySelector('#review-paging');
-        const back = document.querySelector('#review-page-back'), next = document.querySelector('#review-page-next');
-        const visible = getComputedStyle(nav).display !== 'none' && nav.getBoundingClientRect().height > 0;
-        const label = document.querySelector('#review-page-label');
-        const initial = label.textContent;
-        let correct = visible === (count > 50) && back.textContent === `Previous ${category}` && next.textContent === `More ${category}`;
-        if (visible) {
-          correct &&= back.disabled && !next.disabled && initial === `1–50 of ${count} ${category}`;
-          next.click();
-          correct &&= label.textContent === `51–${Math.min(100, count)} of ${count} ${category}` && !back.disabled;
-          back.click(); correct &&= label.textContent === initial;
+      const checkScrolling = async (category, values) => {
+        const count = values.length, checks = {};
+        const viewport = document.querySelector('#review-content'), list = document.querySelector('#review-list');
+        const rows = () => [...list.querySelectorAll('.review-item')];
+        const bounded = () => rows().length <= 50 && !document.querySelector('#review-paging');
+        viewport.scrollTop = 0; await sleep(80);
+        checks.boundedAtStart = bounded();
+        if (count > 50) {
+          viewport.scrollTop = viewport.scrollHeight / 2; await sleep(100);
+          const rect = viewport.getBoundingClientRect();
+          const visible = rows().filter(row => { const r = row.getBoundingClientRect(); return r.bottom > rect.top && r.top < rect.bottom; });
+          checks.middle = bounded() && visible.some(row => Number(row.dataset.index) > 50);
+          checks.noOverlap = visible.every((row, i) => !i || row.getBoundingClientRect().top >= visible[i - 1].getBoundingClientRect().bottom - 1);
+          viewport.scrollTop = viewport.scrollHeight; await sleep(160);
+          const last = list.querySelector(`[data-index="${count - 1}"] .review-card`);
+          checks.end = bounded() && !!last && last.closest('.review-item').getAttribute('aria-setsize') === String(count);
+          last?.focus();
+          last?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true })); await sleep(100);
+          checks.home = document.activeElement?.closest('.review-item')?.dataset.index === '0';
+          document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true })); await sleep(100);
+          checks.endKey = document.activeElement?.closest('.review-item')?.dataset.index === String(count - 1);
+          document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true })); await sleep(80);
+          checks.reverseTab = document.activeElement?.closest('.review-item')?.dataset.index === String(count - 2);
+          const focused = document.activeElement;
+          viewport.scrollTop = 0; await sleep(100);
+          checks.preservedFocus = bounded() && document.activeElement === focused && focused.isConnected;
+          toggle.focus();
+          const item = values.at(-1), handle = category === 'comments' ? editor.ui.comments : editor.ui.trackChanges;
+          const target = category === 'comments' ? item.id : { id: item.id, ...(item.address?.story ? { story: item.address.story } : {}) };
+          handle.setActive(target); await handle.scrollTo(target); await sleep(160);
+          const revealed = list.querySelector(`[data-index="${count - 1}"]`), bounds = viewport.getBoundingClientRect();
+          checks.documentSelection = !!revealed && revealed.getBoundingClientRect().top < bounds.bottom && revealed.getBoundingClientRect().bottom > bounds.top;
         }
-        return correct;
+        document.querySelector('#review-done').focus();
+        viewport.scrollTop = 0; await sleep(80);
+        return { ok: Object.values(checks).every(Boolean), checks };
       };
       if (panel.hidden) toggle.click();
       click('#comments-tab');
-      const commentPaging = checkPaging('comments', comments.filter(t => !t.parentCommentId && !t.isInternal && !t.trackedChange).length);
+      const commentScrolling = await checkScrolling('comments', comments.filter(t => !t.parentCommentId && !t.isInternal && !t.trackedChange));
       const before = scrollY;
       if (root) { editor.ui.comments.setActive(root.id); await editor.ui.comments.scrollTo(root.id); }
       await sleep(250);
@@ -260,10 +282,14 @@ if (__EDITOR_PROOF__) {
       // Live controller refreshes must not replace the composer or focused row.
       editor.ui.comments.setActive(root?.id); await sleep(60);
       const stableComposer = focused === document.activeElement && input.isConnected;
+      const viewport = document.querySelector('#review-content');
+      viewport.scrollTop = viewport.scrollHeight; await sleep(80);
+      const draftWhileScrolling = input.value === 'Unsubmitted synthetic reply' && document.activeElement === input;
+      viewport.scrollTop = 0; await sleep(80);
       click('#review-done'); toggle.click();
       click('#changes-tab'); click('#comments-tab');
       document.querySelector('#review-list .review-card')?.click(); await sleep(100);
-      const draftRetained = input.value === 'Unsubmitted synthetic reply';
+      const draftRetained = draftWhileScrolling && input.value === 'Unsubmitted synthetic reply';
       const rect = input.getBoundingClientRect(), header = document.querySelector('#review-header').getBoundingClientRect();
       const composerReachable = available && rect.top >= header.bottom && rect.bottom <= innerHeight;
       click('#reply-cancel');
@@ -273,17 +299,15 @@ if (__EDITOR_PROOF__) {
       const boundary = panel.getBoundingClientRect();
       const contained = actionRects.filter(r => r.width > 0).every(r => r.left >= boundary.left && r.right <= boundary.right);
       const mounted = panel.querySelectorAll('.review-item').length;
-      const pageStart = document.querySelector('#review-page-label').textContent;
       const tick = performance.now();
-      const canPage = !document.querySelector('#review-page-next').disabled;
-      if (canPage) { click('#review-page-next'); click('#review-page-back'); }
-      const pagingMs = performance.now() - tick;
-      const paging = commentPaging && checkPaging('changes', revisions.length) && (!canPage || document.querySelector('#review-page-label').textContent === pageStart);
+      const changeScrolling = await checkScrolling('changes', revisions);
+      const continuousScroll = commentScrolling.ok && changeScrolling.ok;
+      const scrollScriptMs = performance.now() - tick;
       const stayed = !panel.hidden;
 
       const bubbles = document.querySelectorAll('.floating-comment, .superdoc__right-sidebar').length;
       click('#review-done');
-      return { paging, pagingMs, stayed, opened: available, bubbles, stableComposer, draftRetained, composerReachable, contained, mounted,
+      return { continuousScroll, scrollChecks: { comments: commentScrolling, changes: changeScrolling }, scrollScriptMs, stayed, opened: available, bubbles, stableComposer, draftRetained, composerReachable, contained, mounted,
         comments: comments.length, revisions: revisions.length, labels, closed: panel.hidden && document.activeElement === toggle,
         headerReachable: header.top >= document.querySelector('#tools').getBoundingClientRect().bottom - 1,
         panelStayedOpen: toggle.getAttribute('aria-expanded') === 'false', before };

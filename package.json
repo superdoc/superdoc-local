@@ -13,8 +13,9 @@
     "test:stress": "SUPERDOC_LOCAL_STRESS=1 SUPERDOC_LOCAL_PROOF_FIXTURE=\"fixtures/Dense review.docx\" bash scripts/test-webkit.sh"
   },
   "dependencies": {
-    "superdoc": "2.41.0",
-    "fflate": "0.8.2"
+    "@tanstack/virtual-core": "3.22.1",
+    "fflate": "0.8.2",
+    "superdoc": "2.41.0"
   },
   "devDependencies": {
     "esbuild": "0.27.7"

@@ -111,9 +111,11 @@ body { margin: 0; background: var(--canvas); color: var(--ink); }
 .review-navigation { display: flex; flex-wrap: wrap; gap: 6px; }
 #review .review-navigation button { font-size: 11px; padding: 6px; }
 #review .review-navigation button[hidden] { display: none; }
-#review-content { overflow: auto; flex: 1; min-height: 72px; padding: 0 16px; overscroll-behavior: contain; }
-#review-list { padding-bottom: 12px; }
-#review .review-item { border: 1px solid var(--line); border-radius: 10px; background: var(--chrome); padding: 12px; margin: 0 0 10px; overflow-wrap: anywhere; }
+#review-content { overflow: auto; flex: 1; min-height: 72px; padding: 0 16px; overscroll-behavior: contain; overflow-anchor: none; }
+#review-list { position: relative; }
+#review-loading { margin: 0; padding: 8px 16px; flex-shrink: 0; }
+#review-loading:empty { display: none; }
+#review .review-item { position: absolute; top: 0; left: 0; right: 0; box-sizing: border-box; border: 1px solid var(--line); border-radius: 10px; background: var(--chrome); padding: 12px; margin: 0; overflow-wrap: anywhere; }
 #review .review-item.is-active { box-shadow: inset 3px 0 0 var(--ink); background: var(--action); }
 #review .review-meta { font-size: 11px; line-height: 1.5; color: var(--muted); margin-bottom: 6px; overflow-wrap: anywhere; }
 #review .review-card { display: block; background: transparent; border: 0; border-radius: 4px; padding: 2px; margin: 0 0 9px; font-size: 13px; line-height: 1.5; font-weight: 400; white-space: pre-wrap; }
@@ -123,10 +125,6 @@ body { margin: 0; background: var(--canvas); color: var(--ink); }
 .review-replies > li { border-top: 1px solid var(--line); padding-top: 10px; }
 .review-replies:empty { display: none; }
 #review .review-replies p { margin: 4px 0 12px; color: var(--ink); white-space: pre-wrap; }
-.review-paging { display: flex; gap: 6px; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); padding: 8px 12px; flex-shrink: 0; }
-.review-paging[hidden] { display: none; }
-#review .review-paging button { padding: 5px; font-size: 11px; white-space: nowrap; flex-shrink: 0; }
-#review-page-label { color: var(--muted); font-size: 10px; min-width: 0; text-align: center; }
 #reply-form:not([hidden]) { display: block; padding: 10px 16px 12px; border-top: 1px solid var(--line); flex-shrink: 0; }
 #reply-form label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; }
 #reply-text { display: block; box-sizing: border-box; width: 100%; min-height: 52px; max-height: 120px; resize: vertical; border: 1px solid var(--line); border-radius: 8px; padding: 9px; font: inherit; font-size: 13px; color: var(--ink); background: var(--chrome); margin-bottom: 8px; }

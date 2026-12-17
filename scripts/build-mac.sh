@@ -42,6 +42,7 @@ cp LICENSE "$app/Contents/Resources/Notices/SuperDoc-Local-AGPL.txt"
 cp THIRD_PARTY_NOTICES.md "$app/Contents/Resources/Notices/"
 cp node_modules/superdoc/LICENSE "$app/Contents/Resources/Notices/SuperDoc-AGPL.txt"
 cp node_modules/fflate/LICENSE "$app/Contents/Resources/Notices/fflate-MIT.txt"
+cp node_modules/@tanstack/virtual-core/LICENSE "$app/Contents/Resources/Notices/TanStack-Virtual-MIT.txt"
 cp node_modules/@superdoc/docx-engine/{DOCX-ENGINE-LICENSE.md,NOTICE.md} "$app/Contents/Resources/Notices/"
 if [[ -d node_modules/@superdoc/docx-engine/THIRD_PARTY_NOTICES ]]; then
     cp -R node_modules/@superdoc/docx-engine/THIRD_PARTY_NOTICES "$app/Contents/Resources/Notices/"
