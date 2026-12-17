@@ -4,7 +4,7 @@ Open, review, and save Word documents on your Mac. Use a file selected in Finder
 
 ## Download the Mac preview
 
-[Download SuperDoc Local for Mac](https://github.com/superdoc/superdoc-local/releases/download/v0.2.2/SuperDoc-Local-mac.zip). Unzip the download and move **SuperDoc Local** into Applications. The app is signed and notarized and requires macOS 15 or newer. Start with the review example or a copy of your file. [Release notes and checksums](https://github.com/superdoc/superdoc-local/releases/tag/v0.2.2).
+[Download SuperDoc Local for Mac](https://github.com/superdoc/superdoc-local/releases/download/v0.2.3/SuperDoc-Local-mac.zip). Unzip the download and move **SuperDoc Local** into Applications. The app is signed and notarized and requires macOS 15 or newer. Start with the review example or a copy of your file. [Release notes and checksums](https://github.com/superdoc/superdoc-local/releases/tag/v0.2.3).
 
 ## Build and run
 
