@@ -6,7 +6,7 @@ The custom panel is the only review interface. Set `ui.comments: false`; never r
 
 - Review opens/closes one panel. Marked text selects its item; panel items show the corresponding passage without closing the panel.
 - Preserve explicit zoom and the visible passage during panel expansion. Fit Width follows available canvas space.
-- Keep the header, category tabs, paging and composer reachable. Only the queue scrolls. Render no more than 50 queue rows per page.
+- Keep the header, category tabs, list navigation and composer reachable. Only the queue scrolls. Render no more than 50 queue rows per batch. Hide batch navigation when the whole list fits. For longer lists, use Previous comments / More comments or Previous changes / More changes, with a category-qualified range. These controls never navigate document pages.
 - Keep actions separate from author metadata, wrap long names and retain stable keyed controls during updates.
 - Preserve unfinished replies across thread/tab/panel changes. Failed replies keep their text. Native quit, switching and updates confirm before discarding a draft.
 - Unposted drafts are memory-only and are not saved in DOCX or recovery. Posted replies follow normal save and recovery rules.

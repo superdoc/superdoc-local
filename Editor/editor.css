@@ -124,8 +124,9 @@ body { margin: 0; background: var(--canvas); color: var(--ink); }
 .review-replies:empty { display: none; }
 #review .review-replies p { margin: 4px 0 12px; color: var(--ink); white-space: pre-wrap; }
 .review-paging { display: flex; gap: 6px; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); padding: 8px 12px; flex-shrink: 0; }
-#review .review-paging button { padding: 5px; font-size: 10px; }
-#review-page-label { color: var(--muted); font-size: 10px; }
+.review-paging[hidden] { display: none; }
+#review .review-paging button { padding: 5px; font-size: 11px; white-space: nowrap; flex-shrink: 0; }
+#review-page-label { color: var(--muted); font-size: 10px; min-width: 0; text-align: center; }
 #reply-form:not([hidden]) { display: block; padding: 10px 16px 12px; border-top: 1px solid var(--line); flex-shrink: 0; }
 #reply-form label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; }
 #reply-text { display: block; box-sizing: border-box; width: 100%; min-height: 52px; max-height: 120px; resize: vertical; border: 1px solid var(--line); border-radius: 8px; padding: 9px; font: inherit; font-size: 13px; color: var(--ink); background: var(--chrome); margin-bottom: 8px; }

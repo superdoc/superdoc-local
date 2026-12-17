@@ -217,6 +217,12 @@ if (__EDITOR_PROOF__) {
   const violations = [];
   addEventListener('securitypolicyviolation', event => violations.push({ directive: event.effectiveDirective, blocked: event.blockedURI }));
   globalThis.localProof = {
+    async captureReview() {
+      await Promise.all([ready(editor.ui.comments), ready(editor.ui.trackChanges)]);
+      localEditor.showReview();
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      return { open: !document.querySelector('#review').hidden };
+    },
     async customReview(zoom = 100) {
       const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
       editor.ui.zoom.set(zoom);
@@ -224,8 +230,24 @@ if (__EDITOR_PROOF__) {
       const root = comments.find(t => !t.parentCommentId && !t.isInternal && !t.trackedChange);
       const toggle = document.querySelector('#review-toggle'), panel = document.querySelector('#review');
       const click = selector => { const node = document.querySelector(selector); if (!node) throw new Error('Missing control ' + selector); node.click(); };
+      const checkPaging = (category, count) => {
+        const nav = document.querySelector('#review-paging');
+        const back = document.querySelector('#review-page-back'), next = document.querySelector('#review-page-next');
+        const visible = getComputedStyle(nav).display !== 'none' && nav.getBoundingClientRect().height > 0;
+        const label = document.querySelector('#review-page-label');
+        const initial = label.textContent;
+        let correct = visible === (count > 50) && back.textContent === `Previous ${category}` && next.textContent === `More ${category}`;
+        if (visible) {
+          correct &&= back.disabled && !next.disabled && initial === `1–50 of ${count} ${category}`;
+          next.click();
+          correct &&= label.textContent === `51–${Math.min(100, count)} of ${count} ${category}` && !back.disabled;
+          back.click(); correct &&= label.textContent === initial;
+        }
+        return correct;
+      };
       if (panel.hidden) toggle.click();
       click('#comments-tab');
+      const commentPaging = checkPaging('comments', comments.filter(t => !t.parentCommentId && !t.isInternal && !t.trackedChange).length);
       const before = scrollY;
       if (root) { editor.ui.comments.setActive(root.id); await editor.ui.comments.scrollTo(root.id); }
       await sleep(250);
@@ -256,7 +278,7 @@ if (__EDITOR_PROOF__) {
       const canPage = !document.querySelector('#review-page-next').disabled;
       if (canPage) { click('#review-page-next'); click('#review-page-back'); }
       const pagingMs = performance.now() - tick;
-      const paging = !canPage || document.querySelector('#review-page-label').textContent === pageStart;
+      const paging = commentPaging && checkPaging('changes', revisions.length) && (!canPage || document.querySelector('#review-page-label').textContent === pageStart);
       const stayed = !panel.hidden;
 
       const bubbles = document.querySelectorAll('.floating-comment, .superdoc__right-sidebar').length;

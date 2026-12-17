@@ -46,6 +46,7 @@ final class Proof: NSObject, NSApplicationDelegate {
                 let snapshot = try await host.snapshot()
                 _ = try FileStore.write(snapshot.bytes, to: destination, baseline: selected.digest)
             }
+            try await showReviewForCapture(host)
             let png = try await host.view.takeSnapshot(configuration: nil)
             if let tiff = png.tiffRepresentation, let bitmap = NSBitmapImageRep(data: tiff), let bytes = bitmap.representation(using: .png, properties: [:]) {
                 try bytes.write(to: URL(fileURLWithPath: destinationPath + ".stress.png"))
@@ -63,10 +64,11 @@ final class Proof: NSObject, NSApplicationDelegate {
             try await Task.sleep(for: .milliseconds(250))
             let panel = try await invoke("return await localProof.customReview(\(zoom));", reviewHost)
             proofLog("Custom review at \(width) / \(zoom)%: \(panel)")
-            guard ["opened", "stableComposer", "draftRetained", "composerReachable", "contained", "closed", "headerReachable"].allSatisfy({ panel[$0] as? Bool == true }),
+            guard ["opened", "stableComposer", "draftRetained", "composerReachable", "contained", "closed", "headerReachable", "paging"].allSatisfy({ panel[$0] as? Bool == true }),
                   panel["bubbles"] as? Int == 0, (panel["mounted"] as? Int ?? 999) <= 50 else {
                 throw ProofError("Custom review lost its composer, draft, bounds, focus or exclusive ownership.")
             }
+            try await showReviewForCapture(reviewHost)
             let image = try await reviewHost.view.takeSnapshot(configuration: nil)
             if let tiff = image.tiffRepresentation, let bitmap = NSBitmapImageRep(data: tiff),
                let png = bitmap.representation(using: .png, properties: [:]) {
@@ -177,6 +179,11 @@ final class Proof: NSObject, NSApplicationDelegate {
         }
         guard opened else { throw ProofError(failure ?? "Editor boot timed out.") }
         return host
+    }
+
+    private func showReviewForCapture(_ host: EditorWebView) async throws {
+        let result = try await invoke("return await localProof.captureReview();", host)
+        guard result["open"] as? Bool == true else { throw ProofError("Review capture must show the open panel.") }
     }
 
     private func invoke(_ script: String, _ host: EditorWebView) async throws -> [String: Any] {

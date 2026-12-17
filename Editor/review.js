@@ -18,6 +18,7 @@ export function mountReview(ui, layoutChanged, draftChanged = () => {}) {
   const tabs = [...panel.querySelectorAll('[role="tab"]')];
   const previous = $('#review-previous'), next = $('#review-next');
   const pageBack = $('#review-page-back'), pageNext = $('#review-page-next');
+  const paging = $('#review-paging');
   const start = $('#review-new'), pageLabel = $('#review-page-label');
   const drafts = new Map(), rows = new Map(), disposers = [];
   let threads, changes, tab = 'comments', page = 0, selected = null;
@@ -189,8 +190,15 @@ export function mountReview(ui, layoutChanged, draftChanged = () => {}) {
     }
     const phase = snapshot?.listStatus;
     $('#review-loading').textContent = phase === 'error' ? 'Could not load review items. Reopen this document to retry.' : phase !== 'ready' ? (data.length ? 'Updating review items…' : 'Loading review items…') : !data.length ? (tab === 'comments' ? 'No comments.' : 'No pending changes.') : '';
-    pageLabel.textContent = data.length ? `${page * PAGE_SIZE + 1}–${Math.min((page + 1) * PAGE_SIZE, data.length)} of ${data.length}${phase === 'ready' ? '' : ' loaded'}` : '';
+    const category = tab === 'comments' ? 'comments' : 'changes';
+    const pagingHadFocus = paging.contains(document.activeElement);
+    paging.hidden = pages <= 1;
+    paging.setAttribute('aria-label', tab === 'comments' ? 'Comment list navigation' : 'Tracked change list navigation');
+    pageBack.textContent = `Previous ${category}`;
+    pageNext.textContent = `More ${category}`;
+    pageLabel.textContent = data.length ? `${page * PAGE_SIZE + 1}–${Math.min((page + 1) * PAGE_SIZE, data.length)} of ${data.length}${phase === 'ready' ? '' : ' loaded'} ${category}` : '';
     pageBack.disabled = pending || page === 0; pageNext.disabled = pending || page === pages - 1;
+    if (paging.hidden && pagingHadFocus && !panel.hidden) (list.querySelector('.review-card') ?? done).focus({ preventScroll: true });
     previous.disabled = next.disabled = pending || tab !== 'changes' || phase !== 'ready' || !data.length;
     previous.hidden = next.hidden = tab !== 'changes';
     start.disabled = pending || (!capture && (!selection || selection.empty));
