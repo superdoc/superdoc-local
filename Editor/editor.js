@@ -359,11 +359,14 @@ if (__EDITOR_PROOF__) {
       const accepted = await waitStatus('Change accepted.');
       const earlierVersion = await currentVersion();
       document.querySelector('#comments-tab').click();
+      if (document.querySelector('#review-status').textContent || !document.querySelector('#review-next').hidden) throw new Error('Comments retained a stale success or irrelevant change navigation.');
       document.querySelector('#review-list .review-card').click(); await sleep(100);
       const input = document.querySelector('#reply-text');
       input.value = 'Confirmed at the north gate.'; input.dispatchEvent(new Event('input', { bubbles: true }));
       document.querySelector('#reply-form').requestSubmit();
       const reply = await waitStatus('Reply added.');
+      const replyTime = document.querySelector('.review-replies time');
+      if (!replyTime?.dateTime || getComputedStyle(document.querySelector('.review-replies')).listStyleType !== 'none') throw new Error('Reply metadata or conversation layout is incomplete.');
       const laterVersion = await currentVersion();
       const staleClean = await localEditor.confirm(earlierVersion);
       document.querySelector('#changes-tab').click();

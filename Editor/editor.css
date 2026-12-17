@@ -110,6 +110,7 @@ body { margin: 0; background: var(--canvas); color: var(--ink); }
 #review [role="tab"][aria-selected="true"] { background: var(--ink); color: var(--chrome); }
 .review-navigation { display: flex; flex-wrap: wrap; gap: 6px; }
 #review .review-navigation button { font-size: 11px; padding: 6px; }
+#review .review-navigation button[hidden] { display: none; }
 #review-content { overflow: auto; flex: 1; min-height: 72px; padding: 0 16px; overscroll-behavior: contain; }
 #review-list { padding-bottom: 12px; }
 #review .review-item { border: 1px solid var(--line); border-radius: 10px; background: var(--chrome); padding: 12px; margin: 0 0 10px; overflow-wrap: anywhere; }
@@ -118,7 +119,8 @@ body { margin: 0; background: var(--canvas); color: var(--ink); }
 #review .review-card { display: block; background: transparent; border: 0; border-radius: 4px; padding: 2px; margin: 0 0 9px; font-size: 13px; line-height: 1.5; font-weight: 400; white-space: pre-wrap; }
 #review .revision-actions { flex-wrap: wrap; }
 #review .revision-actions button { font-size: 12px; }
-.review-replies { padding-left: 16px; margin: 12px 0 0; font-size: 12px; }
+.review-replies { list-style: none; padding: 0; margin: 12px 0 0; font-size: 12px; }
+.review-replies > li { border-top: 1px solid var(--line); padding-top: 10px; }
 .review-replies:empty { display: none; }
 #review .review-replies p { margin: 4px 0 12px; color: var(--ink); white-space: pre-wrap; }
 .review-paging { display: flex; gap: 6px; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); padding: 8px 12px; flex-shrink: 0; }

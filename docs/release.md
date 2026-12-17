@@ -67,3 +67,6 @@ Packaged native verification after rebuilding the public source terminated the u
 The native regression also injects a delayed export failure during Save, delivers termination, and attempts late bridge messages. It checks the unchanged source digest, retained checkpoint, unavailable draft notice and successful document replacement. This injection is not a claim that a real engine export failed.
 
 For this revision, bootstrap and the universal native build passed, file/encrypted-recovery tests passed, and the full WebKit suite passed with the native interrupted-Save regression. The actual packaged WebContent termination check above used an ad hoc build. Notarization and the remaining physical-device, updater, spoken-accessibility and fresh-user gates are not established by these results.
+
+
+The signed preview pass prompted a final conversation-layout correction: replies retain native ordered-thread semantics with no visual numbering and show author/date metadata. Change navigation is hidden on Comments. Switching context clears completed success feedback while preserving actionable errors. The existing WebKit review proof now checks reply timestamps, list styling, navigation visibility and stale-success clearing alongside the original reply/decision/export checks. The full proof and native recovery regression passed after these changes.

@@ -7,6 +7,8 @@ const keyOf = item => JSON.stringify([idOf(item), item.address?.story ?? null]);
 const textOf = item => item.listLabel || item.formattingDeltaSummary ||
   (item.deletedText && item.insertedText ? `${item.deletedText} → ${item.insertedText}` : item.insertedText || item.deletedText || item.text || item.excerpt || 'Review item');
 const succeeded = result => result === true || result?.success === true || result?.ok === true;
+const reviewDate = value => value && !Number.isNaN(new Date(value).getTime())
+  ? new Date(value).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '';
 
 export function mountReview(ui, layoutChanged, draftChanged = () => {}) {
   const $ = selector => document.querySelector(selector);
@@ -22,6 +24,7 @@ export function mountReview(ui, layoutChanged, draftChanged = () => {}) {
   let pending = false, disposed = false, scheduled = false, capture = null, composerKey = null;
   let activeComments = null, activeChange = null, selection = null;
   let focusAfterDecision = null;
+  let feedbackKind = null;
   let navigationID = 0;
   const listen = (node, event, fn, options) => {
     node.addEventListener(event, fn, options);
@@ -34,7 +37,8 @@ export function mountReview(ui, layoutChanged, draftChanged = () => {}) {
   };
   const roots = () => (threads?.items ?? []).filter(t => !t.parentCommentId && !t.isInternal && !t.trackedChange);
   const items = () => tab === 'comments' ? roots() : changes?.items ?? [];
-  const note = message => { if (!disposed) status.textContent = message; };
+  const note = (message, kind = 'error') => { if (!disposed) { feedbackKind = kind; status.textContent = message; } };
+  const clearCompletedFeedback = () => { if (feedbackKind === 'success') note('', null); };
   const publishDrafts = () => draftChanged([...drafts.values()].some(value => value.trim().length > 0));
   function saveDraft() {
     if (composerKey !== null) {
@@ -52,9 +56,11 @@ export function mountReview(ui, layoutChanged, draftChanged = () => {}) {
   }
   function chooseTab(value) {
     if (pending) return;
+    clearCompletedFeedback();
     saveDraft(); tab = value; page = 0; selected = null; capture = null; render();
   }
   function select(item, kind = tab, reveal = false) {
+    if (kind !== tab || keyOf(item) !== selected) clearCompletedFeedback();
     saveDraft(); capture = null; tab = kind; selected = keyOf(item);
     const index = items().findIndex(x => keyOf(x) === selected);
     if (index >= 0) page = Math.floor(index / PAGE_SIZE);
@@ -73,12 +79,12 @@ export function mountReview(ui, layoutChanged, draftChanged = () => {}) {
   }
   async function mutate(operation, success, after) {
     if (pending || disposed) return false;
-    pending = true; note('Working…'); render();
+    pending = true; note('Working…', 'pending'); render();
     try {
       const result = await operation();
       if (disposed) return false;
       if (!succeeded(result)) { note(result?.failure?.message || result?.reason || 'This action is unavailable. Your edits are still open.'); return false; }
-      after?.(); note(success); return true;
+      after?.(); note(success, 'success'); return true;
     } catch { note('Could not complete this action. Your text is still available. Try again.'); return false; }
     finally { pending = false; if (!disposed) render(); }
   }
@@ -108,8 +114,7 @@ export function mountReview(ui, layoutChanged, draftChanged = () => {}) {
     entry.item = item; entry.root.dataset.reviewKey = keyOf(item);
     const author = item.creatorName || item.author || 'Reviewer';
     const time = item.createdTime ?? item.date;
-    let date = '';
-    if (time && !Number.isNaN(new Date(time).getTime())) date = new Date(time).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    const date = reviewDate(time);
     entry.meta.textContent = [author, date, item.status === 'resolved' ? 'Resolved' : ''].filter(Boolean).join(' · ');
     const summary = textOf(item).replace(/\s+/g, ' ').trim();
     entry.show.textContent = summary.length > 260 ? summary.slice(0, 260) + '…' : summary;
@@ -121,13 +126,21 @@ export function mountReview(ui, layoutChanged, draftChanged = () => {}) {
     if (kind === 'comments') {
       entry.resolve.textContent = item.status === 'resolved' ? 'Reopen' : 'Resolve';
       const replies = (threads?.items ?? []).filter(t => t.parentCommentId && (t.rootCommentId === idOf(item) || t.parentCommentId === idOf(item)));
-      const signature = JSON.stringify([identity === selected, replies.map(r => [idOf(r), r.text, r.creatorName])]);
+      const signature = JSON.stringify([identity === selected, replies.map(r => [idOf(r), r.text, r.creatorName, r.createdTime, r.date])]);
       if (signature !== entry.replySignature) {
         entry.replySignature = signature; entry.replies.replaceChildren();
         if (identity === selected) for (const reply of replies) {
-          const li = document.createElement('li'), name = document.createElement('strong'), body = document.createElement('p');
+          const li = document.createElement('li'), meta = document.createElement('div'), name = document.createElement('strong'), body = document.createElement('p');
+          meta.className = 'review-meta';
           name.textContent = reply.creatorName || 'Reviewer'; body.textContent = reply.text || '';
-          li.append(name, body); entry.replies.append(li);
+          meta.append(name);
+          const created = reply.createdTime ?? reply.date, label = reviewDate(created);
+          if (label) {
+            const time = document.createElement('time');
+            time.dateTime = new Date(created).toISOString(); time.textContent = ' · ' + label;
+            meta.append(time);
+          }
+          li.append(meta, body); entry.replies.append(li);
         }
       }
     }
@@ -179,6 +192,7 @@ export function mountReview(ui, layoutChanged, draftChanged = () => {}) {
     pageLabel.textContent = data.length ? `${page * PAGE_SIZE + 1}–${Math.min((page + 1) * PAGE_SIZE, data.length)} of ${data.length}${phase === 'ready' ? '' : ' loaded'}` : '';
     pageBack.disabled = pending || page === 0; pageNext.disabled = pending || page === pages - 1;
     previous.disabled = next.disabled = pending || tab !== 'changes' || phase !== 'ready' || !data.length;
+    previous.hidden = next.hidden = tab !== 'changes';
     start.disabled = pending || (!capture && (!selection || selection.empty));
     $('#review-selection-note').textContent = start.disabled && !pending ? 'Select document text to add a comment.' : '';
     updateComposer();
