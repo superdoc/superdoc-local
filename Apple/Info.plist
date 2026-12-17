@@ -13,6 +13,7 @@
 <key>SUEnableAutomaticChecks</key><true/>
 <key>SUEnableInstallerLauncherService</key><true/>
 <key>SUEnableSystemProfiling</key><false/>
+<key>SUAllowsAutomaticUpdates</key><false/>
 <key>SUAutomaticallyUpdate</key><false/>
 <key>NSHighResolutionCapable</key><true/>
 <key>CFBundleDocumentTypes</key><array><dict>
