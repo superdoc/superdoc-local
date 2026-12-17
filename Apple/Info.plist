@@ -7,12 +7,13 @@
 <key>CFBundleExecutable</key><string>SuperDocLocal</string>
 <key>CFBundleIconFile</key><string>Local</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.2.2</string>
-<key>CFBundleVersion</key><string>15</string>
+<key>CFBundleShortVersionString</key><string>0.2.3</string>
+<key>CFBundleVersion</key><string>16</string>
 <key>LSMinimumSystemVersion</key><string>15.0</string>
 <key>SUEnableAutomaticChecks</key><true/>
 <key>SUEnableInstallerLauncherService</key><true/>
 <key>SUEnableSystemProfiling</key><false/>
+<key>SUAllowsAutomaticUpdates</key><false/>
 <key>SUAutomaticallyUpdate</key><false/>
 <key>NSHighResolutionCapable</key><true/>
 <key>CFBundleDocumentTypes</key><array><dict>
