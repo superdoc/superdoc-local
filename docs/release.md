@@ -32,7 +32,7 @@ The complete four-fixture corpus passed on the subsequent run. The strengthened 
 
 Require Developer ID signing, hardened runtime, successful notarization/stapling and Gatekeeper verification on a fresh user account. Keep the existing bundle identifier. The included notarization script requires the verified release team and profile; there are no signing credentials in source.
 
-Qualify continuous VoiceOver spoken interaction, fresh-user and unaided first use independently before a production release. These remain unverified in this Mac developer preview. Signed updater upgrade/failure checks are described below. Desktop client/web sync checks have a narrower scope than physical second-device qualification; do not describe them as phone proof. Each phone editor requires its own physical-device qualification. The [signed and notarized 0.2.3 Mac preview](https://github.com/superdoc/superdoc-local/releases/tag/v0.2.3) enables periodic checks by default and honors any saved setting. Installation requires confirmation. Review the [update feed and checks](../updates/README.md) before distributing it.
+Qualify continuous VoiceOver spoken interaction, fresh-user and unaided first use independently before a production release. These remain unverified in this Mac developer preview. Signed updater upgrade/failure checks are described below. Desktop client/web sync checks have a narrower scope than physical second-device qualification; do not describe them as phone proof. Each phone editor requires its own physical-device qualification. The [signed and notarized 0.2.4 Mac preview](https://github.com/superdoc/superdoc-local/releases/tag/v0.2.4) enables periodic checks by default and honors any saved setting. Installation requires confirmation. Review the [update feed and checks](../updates/README.md) before distributing it.
 
 Repeat the Word desktop review/resave/reopen checks on the release candidate. Record Word/macOS versions and exact input/output hashes. A successful app reopen alone is not Word desktop verification.
 
@@ -160,3 +160,12 @@ Apple accepted notarization `2b30442f-e4f0-4c16-b208-baf6762db194` for build 16 
 The update configuration requests a feed on launch with clean app preferences in an isolated test copy. An existing opt-out still suppresses automatic checks. The final signed archive enables checks by default, and a signed-build update dialog offers manual installation without an automatic installation option.
 
 An isolated Sparkle upgrade from public build 15 used the signed build 16 ZIP. An unavailable download left the document and reply open. After a successful download, **Return to Review** restored the unfinished reply and its focus. Posting that reply led to the unsaved document prompt. **Cancel** preserved the edit, and after saving a DOCX copy the upgrade installed and relaunched. The installed app matched the signed archive and passed Gatekeeper. Independent DOCX inspection found the posted reply in the saved copy. Build 16 reopened that DOCX and showed the reply in the original thread.
+
+
+## 0.2.4 Pine and About
+
+Apple accepted notarization `456a501f-687b-4516-b28c-8891c5a61285` for build 17 from source `5cee3b13c6e943160e1fc40ba2d2193d53c0d843`. The universal, stapled ZIP has SHA-256 `5806cd7189eec3245ec059c505df37281a671b4afa8d1c7e28fd67876554b781`. An anonymous download matched the tested archive and passed signature, staple, and Gatekeeper checks.
+
+[Mac qualification](https://github.com/superdoc/superdoc-local/actions/runs/50156453163) verified the native Accent menu, light and dark changes in the toolbar and Review pane, the unchanged Word page, draft retention, and the bundled versions in the About window. The release keeps SuperDoc editor SDK 2.41.1 and DOCX Engine 0.40.0.
+
+Build 16 upgraded to the signed build 17 on an isolated Sparkle feed. **Return to Review** left the unfinished synthetic reply in place. After clearing that test draft, the update installed and relaunched. About showed the app version, both bundled versions, the first launch time, and both GitHub links.
