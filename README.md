@@ -1,6 +1,6 @@
 # SuperDoc Local
 
-Open, review, and save Word documents on your Mac. Use a file selected in Finder or choose **Try the Review Example** for a synthetic document with comments and tracked changes.
+Open, review, and save Word documents on your Mac. Use a file selected in Finder, including a downloaded DOCX in Proton Drive or Google Drive, or choose **Try the Review Example** for a synthetic document with comments and tracked changes.
 
 ## Download the Mac preview
 
@@ -23,7 +23,7 @@ The output is a universal, sandboxed Mac app with a local ad hoc signature. Inte
 
 This is a **Mac developer preview**. The downloadable app is signed and notarized; the bootstrap output uses an ad hoc development signature. Continuous spoken VoiceOver, a fresh macOS user account, physical second-device Proton behavior and Intel runtime qualification remain unverified. See the release record for the scope of the completed checks.
 
-Review uses a continuous vertical list with no pagination. Native checks cover small and dense lists, keyboard navigation, distant passage selection and retained reply drafts. See the [verification record](docs/release.md) for completed checks and remaining distribution limits.
+The Appearance menu offers System, Light and Dark with Warm Neutral or Pine. The choice is local to the Mac and does not change the document. Review uses a continuous vertical list with no pagination. Native checks cover small and dense lists, keyboard navigation, distant passage selection and retained reply drafts. See the [verification record](docs/release.md) for completed checks and remaining distribution limits.
 
 ## Try the review workflow
 

@@ -17,15 +17,20 @@
   <aside id="review" aria-labelledby="review-heading" hidden>
     <div id="review-header">
       <h2 id="review-heading">Review</h2>
-      <button type="button" id="review-done">Done</button>
+      <button type="button" id="review-done" aria-label="Close Review" title="Close Review">×</button>
     </div>
     <div class="review-controls">
       <div role="tablist" aria-label="Review category">
         <button type="button" id="comments-tab" role="tab" data-review-tab="comments" aria-selected="true" aria-controls="review-content">Comments</button>
         <button type="button" id="changes-tab" role="tab" data-review-tab="changes" aria-selected="false" aria-controls="review-content" tabindex="-1">Changes</button>
       </div>
-      <div class="review-navigation"><button type="button" id="review-new">Add comment</button><button type="button" id="review-previous">Previous change</button><button type="button" id="review-next">Next change</button></div>
-      <p id="review-selection-note"></p>
+      <div class="review-navigation">
+        <button type="button" id="review-new" title="Select document text to add a comment">Add comment</button>
+        <div>
+          <button type="button" id="review-previous" class="change-arrow" aria-label="Previous change" title="Previous change">‹</button>
+          <button type="button" id="review-next" class="change-arrow" aria-label="Next change" title="Next change">›</button>
+        </div>
+      </div>
       <p id="review-status" role="status" aria-live="polite"></p>
     </div>
     <p id="review-loading"></p>

@@ -17,6 +17,8 @@ final class Workspace: NSObject, ObservableObject, NSApplicationDelegate, NSWind
     @Published private(set) var canRetryOpen = false
     @Published private(set) var canRecover = false
     @Published var name = ""
+    @Published private(set) var accent = LocalAccent(rawValue: UserDefaults.standard.string(forKey: "editorAccent") ?? "") ?? .neutral
+    private var appearance = LocalAppearance(rawValue: UserDefaults.standard.string(forKey: "editorAppearance") ?? "") ?? .system
     @Published var status = "" {
         didSet {
             if status != oldValue, status == "Saved" || status.hasPrefix("Copy saved") || status.hasPrefix("Recovered edits") {
@@ -66,13 +68,17 @@ final class Workspace: NSObject, ObservableObject, NSApplicationDelegate, NSWind
             NSApp.applicationIconImage = icon
         }
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1120, height: 800),
-                              styleMask: [.titled, .closable, .miniaturizable, .resizable],
+                              styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                               backing: .buffered, defer: false)
         window.title = "SuperDoc Local"
+        window.titleVisibility = .hidden
+        window.titlebarAppearsTransparent = true
+        window.isMovableByWindowBackground = true
         window.minSize = NSSize(width: 620, height: 480)
         window.contentView = NSHostingView(rootView: WorkspaceView(workspace: self))
         window.delegate = self
         self.window = window
+        NSApp.appearance = appearance.native
         updates = UpdateController()
         updates?.prepareInstallation = { [weak self] install in
             self?.confirmLeaving(install)
@@ -212,6 +218,7 @@ final class Workspace: NSObject, ObservableObject, NSApplicationDelegate, NSWind
                 }
                 guard openingID == attempt else { return }
                 let next = EditorWebView()
+                next.applyAppearance(appearance.rawValue, accent: accent.rawValue)
                 pendingEditor = next
                 next.onMessage = { [weak self, weak next] type, message in
                     guard let self, let next, self.pendingEditor === next else { return }
@@ -570,14 +577,24 @@ final class Workspace: NSObject, ObservableObject, NSApplicationDelegate, NSWind
         view.addItem(.separator())
         let appearanceItem = NSMenuItem(title: "Appearance", action: nil, keyEquivalent: "")
         let appearance = NSMenu(title: "Appearance")
-        for (title, tag) in [("Use System Setting", 0), ("Light", 1), ("Dark", 2)] {
-            let item = appearance.addItem(withTitle: title, action: #selector(setAppearance(_:)), keyEquivalent: "")
+        for choice in LocalAppearance.allCases {
+            let item = appearance.addItem(withTitle: choice.title, action: #selector(setAppearance(_:)), keyEquivalent: "")
             item.target = self
-            item.tag = tag
-            item.state = tag == 0 ? .on : .off
+            item.representedObject = choice.rawValue
+            item.state = choice == self.appearance ? .on : .off
         }
         appearanceItem.submenu = appearance
         view.addItem(appearanceItem)
+        let accentItem = NSMenuItem(title: "Accent", action: nil, keyEquivalent: "")
+        let accentMenu = NSMenu(title: "Accent")
+        for choice in LocalAccent.allCases {
+            let item = accentMenu.addItem(withTitle: choice.title, action: #selector(setAccent(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = choice.rawValue
+            item.state = choice == accent ? .on : .off
+        }
+        accentItem.submenu = accentMenu
+        view.addItem(accentItem)
         app.mainMenu = root
     }
 
@@ -590,11 +607,24 @@ final class Workspace: NSObject, ObservableObject, NSApplicationDelegate, NSWind
     }
 
     @objc private func setAppearance(_ item: NSMenuItem) {
-        NSApp.appearance = switch item.tag {
-        case 1: NSAppearance(named: .aqua)
-        case 2: NSAppearance(named: .darkAqua)
-        default: nil
-        }
+        guard let value = item.representedObject as? String, let choice = LocalAppearance(rawValue: value) else { return }
+        appearance = choice
+        NSApp.appearance = choice.native
+        UserDefaults.standard.set(value, forKey: "editorAppearance")
         item.menu?.items.forEach { $0.state = $0 === item ? .on : .off }
+        applyEditorAppearance()
+    }
+
+    @objc private func setAccent(_ item: NSMenuItem) {
+        guard let value = item.representedObject as? String, let choice = LocalAccent(rawValue: value) else { return }
+        accent = choice
+        UserDefaults.standard.set(value, forKey: "editorAccent")
+        item.menu?.items.forEach { $0.state = $0 === item ? .on : .off }
+        applyEditorAppearance()
+    }
+
+    private func applyEditorAppearance() {
+        editor.applyAppearance(appearance.rawValue, accent: accent.rawValue)
+        pendingEditor?.applyAppearance(appearance.rawValue, accent: accent.rawValue)
     }
 }

@@ -14,57 +14,28 @@ struct WorkspaceView: View {
     @FocusState private var welcomeAction: WelcomeAction?
     @Environment(\.colorScheme) private var scheme
 
-    private var accent: Color {
-        scheme == .dark ? Color(red: 0.27, green: 0.48, blue: 0.38) : Color(red: 0.21, green: 0.38, blue: 0.30)
-    }
+    private var palette: LocalPalette { LocalPalette(scheme, workspace.accent) }
+    private static let mark: NSImage? = Bundle.main.url(forResource: "SuperDocMark", withExtension: "webp").flatMap { NSImage(contentsOf: $0) }
 
     var body: some View {
         VStack(spacing: 0) {
-            if workspace.ready {
-                HStack(spacing: 12) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Label(workspace.opening ? "Opening document…" : workspace.status,
-                              systemImage: workspace.dirty ? "circle.dotted" : "checkmark.circle")
-                            .font(.caption.weight(.medium))
-                            .lineLimit(1)
-                            .help(workspace.status)
-                        if workspace.reviewDraftPresent {
-                            Text("Unposted reply. Return to Review to post and save it.")
-                                .font(.caption2).foregroundStyle(.secondary)
-                        }
-                        if !workspace.recoveryStatus.isEmpty {
-                            Text(workspace.recoveryStatus).font(.caption2).lineLimit(1)
-                                .help(workspace.recoveryStatus)
-                                .accessibilityLabel(workspace.recoveryStatus)
-                        }
-                    }
-                    .foregroundStyle(.secondary)
-                    .accessibilityAddTraits(.updatesFrequently)
-                    Spacer()
-                    Button("Open…", action: workspace.chooseFile)
-                    Button("Save a Copy…", action: workspace.saveCopy)
-                    Button("Save", action: workspace.save).buttonStyle(.borderedProminent).tint(accent)
-                }
-                .font(.callout)
-                .padding(.horizontal, 18).padding(.vertical, 9)
-                .disabled(workspace.busy)
-                Divider()
-            }
+            if workspace.ready { fileHeader }
             if let message = workspace.problem {
                 HStack(alignment: .center, spacing: 12) {
-                    Image(systemName: "exclamationmark.circle").foregroundStyle(.orange).accessibilityHidden(true)
-                    Text(message).font(.callout).fixedSize(horizontal: false, vertical: true)
+                    Image(systemName: "exclamationmark.triangle").foregroundStyle(palette.warningInk).accessibilityHidden(true)
+                    Text(message).font(.callout).foregroundStyle(palette.warningInk).fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.updatesFrequently)
                     Spacer()
                     if workspace.canRecover { Button("Recover Edits…", action: workspace.showRecovery) }
                     if workspace.canRetryOpen { Button("Retry", action: workspace.retryOpen) }
-                    if workspace.ready { Button("Save a Copy…", action: workspace.saveCopy) }
+                    if workspace.ready { primaryButton("Save a Copy…", action: workspace.saveCopy) }
                 }
                 .padding(.horizontal, 18).padding(.vertical, 10)
-                .background(Color.orange.opacity(0.10))
+                .padding(.top, workspace.ready ? 0 : 30)
+                .background(palette.warning)
             }
             ZStack {
-                Color(nsColor: .windowBackgroundColor)
+                palette.chrome
                 if workspace.ready {
                     WebSurface(webView: workspace.editor.view).id(ObjectIdentifier(workspace.editor))
                         .allowsHitTesting(!workspace.opening)
@@ -83,11 +54,85 @@ struct WorkspaceView: View {
                 }
             }
         }
+        .ignoresSafeArea(.container, edges: .top)
         .dropDestination(for: URL.self) { files, _ in
             guard let file = files.first, file.isFileURL, !workspace.busy else { return false }
             workspace.open(file)
             return true
         }
+    }
+
+    private var fileHeader: some View {
+        VStack(spacing: 0) {
+            GeometryReader { geometry in
+                HStack(spacing: 10) {
+                    if let mark = Self.mark {
+                        Image(nsImage: mark).resizable().interpolation(.high).scaledToFit()
+                            .frame(width: 17, height: 19).accessibilityHidden(true)
+                    }
+                    Text(workspace.name)
+                        .font(.callout.weight(.semibold))
+                        .lineLimit(1).truncationMode(.middle)
+                        .help(workspace.name)
+                    HStack(spacing: 5) {
+                        Image(systemName: workspace.dirty ? "circle.fill" : "checkmark.circle")
+                            .font(.system(size: workspace.dirty ? 5 : 11))
+                            .accessibilityHidden(true)
+                        Text(workspace.opening ? "Opening document…" : workspace.status)
+                            .font(.caption).lineLimit(1).help(workspace.status)
+                    }
+                    .foregroundStyle(palette.muted)
+                    .accessibilityAddTraits(.updatesFrequently)
+                    .fixedSize(horizontal: true, vertical: false)
+                    Spacer(minLength: 6)
+                    if geometry.size.width < 760 {
+                        Menu {
+                            Button("Open…", action: workspace.chooseFile)
+                            Button("Save a Copy…", action: workspace.saveCopy)
+                        } label: {
+                            Label("File actions", systemImage: "ellipsis")
+                        }
+                        .labelStyle(.iconOnly)
+                        .fixedSize()
+                    } else {
+                        Button("Open…", action: workspace.chooseFile)
+                        Button("Save a Copy…", action: workspace.saveCopy)
+                    }
+                    primaryButton("Save", action: workspace.save)
+                }
+                .buttonStyle(.borderless)
+                .font(.callout.weight(.medium))
+                .foregroundStyle(palette.ink)
+                .padding(.leading, 82).padding(.trailing, 18)
+                .frame(height: 49)
+                .disabled(workspace.busy)
+            }
+            .frame(height: 49)
+            if workspace.reviewDraftPresent || !workspace.recoveryStatus.isEmpty {
+                HStack(spacing: 13) {
+                    if workspace.reviewDraftPresent {
+                        Text("Unposted reply").help("Return to Review to post and save your reply.")
+                            .accessibilityLabel("Unposted reply. Return to Review to post and save it.")
+                    }
+                    if !workspace.recoveryStatus.isEmpty {
+                        Text(workspace.recoveryStatus).lineLimit(1).help(workspace.recoveryStatus)
+                    }
+                    Spacer()
+                }
+                .font(.caption2)
+                .foregroundStyle(palette.muted)
+                .padding(.leading, 83).padding(.trailing, 18).padding(.bottom, 6)
+            }
+            Rectangle().fill(palette.line).frame(height: 1).accessibilityHidden(true)
+        }
+        .background(palette.chrome)
+    }
+
+    private func primaryButton(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(title, action: action)
+            .buttonStyle(.borderedProminent)
+            .tint(palette.primary)
+            .foregroundStyle(palette.onPrimary)
     }
 
     private var welcome: some View {
@@ -99,12 +144,11 @@ struct WorkspaceView: View {
             }
             Text("SuperDoc Local").font(.system(size: 38, weight: .semibold, design: .serif))
                 .accessibilityAddTraits(.isHeader)
-            Text("Edit and review Word files from your Mac or Proton Drive, even offline.")
+            Text("Edit and review Word files from Finder, even offline.")
                 .font(.body).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 .frame(maxWidth: 340)
             VStack(spacing: 10) {
-                Button("Open Word Document", action: workspace.chooseFile)
-                    .buttonStyle(.borderedProminent).tint(accent)
+                primaryButton("Open Word Document", action: workspace.chooseFile)
                     .controlSize(.large)
                     .focusable().focused($welcomeAction, equals: .open)
                 Button("Try the Review Example", action: workspace.openSample)
@@ -126,7 +170,7 @@ struct WorkspaceView: View {
         .padding(32)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background {
-            RadialGradient(colors: [accent.opacity(0.12), .clear], center: .center, startRadius: 28, endRadius: 340)
+            RadialGradient(colors: [palette.primary.opacity(scheme == .dark ? 0.06 : 0.09), .clear], center: .center, startRadius: 28, endRadius: 340)
                 .accessibilityHidden(true)
         }
     }

@@ -3,6 +3,7 @@ import { unzipSync } from 'fflate';
 import 'superdoc/style.css';
 import './editor.css';
 import { mountReview } from './review.js';
+import palettes from './palettes.json';
 
 const workers = globalThis.packagedWorkers;
 delete globalThis.packagedWorkers;
@@ -20,6 +21,35 @@ globalThis.Worker = class extends BrowserWorker {
 };
 
 const tools = document.querySelector('#tools');
+const toolbar = document.querySelector('#toolbar');
+const systemAppearance = matchMedia('(prefers-color-scheme: dark)');
+let appearance = 'system', accent = 'neutral';
+
+function applyPalette() {
+  const dark = appearance === 'dark' || (appearance === 'system' && systemAppearance.matches);
+  const mode = dark ? 'dark' : 'light';
+  const root = document.documentElement;
+  const { neutral, pine, ...colors } = palettes[mode];
+  for (const [key, value] of Object.entries({ ...colors, ...(accent === 'pine' ? pine : neutral) })) {
+    root.style.setProperty('--' + key.replace(/[A-Z]/g, match => '-' + match.toLowerCase()), value);
+  }
+  root.dataset.appearance = mode;
+  root.dataset.accent = accent;
+}
+systemAppearance.addEventListener('change', applyPalette);
+applyPalette();
+
+// A mixed or unavailable font value should name the field, never imply a font.
+new MutationObserver(() => {
+  for (const [name, label] of [['fontFamily', 'Font'], ['fontSize', 'pt']]) {
+    const field = toolbar.querySelector(`input[data-item="btn-${name}-input"]`);
+    if (field && !field.placeholder) field.placeholder = label;
+  }
+}).observe(toolbar, { childList: true, subtree: true });
+
+// A right-click outside an editable passage can otherwise offer WebKit Reload.
+// Let SuperDoc handle the event before suppressing the browser default.
+document.querySelector('#document').addEventListener('contextmenu', event => event.preventDefault());
 const mime = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 const send = message => globalThis.webkit?.messageHandlers?.localEditor?.postMessage(message);
 let editor;
@@ -105,15 +135,55 @@ function encode(blob) {
   });
 }
 
-function applyLayout() {
-  // The custom review surface always owns review. Never remount built-in bubbles.
-  if (editor?.ui?.zoom?.getSnapshot().mode === 'fit-width') editor.ui.zoom.setMode('fit-width');
+let layoutRequest = 0;
+function applyLayout(change) {
+  const current = editor;
+  const fit = current?.ui?.zoom?.getSnapshot().mode === 'fit-width';
+  const request = ++layoutRequest;
+  // Capture visual page geometry only. Document targets remain controller-owned.
+  const y = tools.offsetHeight + Math.min(160, innerHeight / 3);
+  const pages = document.querySelectorAll('#document [data-page-index]');
+  let anchor;
+  if (fit && change && scrollY > 0) {
+    for (const page of pages) {
+      const rect = page.getBoundingClientRect();
+      if (rect.height > 0 && rect.top <= y && rect.bottom > y) {
+        anchor = { index: page.dataset.pageIndex, fraction: (y - rect.top) / rect.height };
+        break;
+      }
+    }
+  }
+  change?.();
+  if (!fit) return;
+  current.ui.zoom.setMode('fit-width');
+  if (!anchor) return;
+  const cancel = () => { if (request === layoutRequest) layoutRequest++; };
+  const options = { capture: true, once: true };
+  addEventListener('wheel', cancel, options);
+  addEventListener('keydown', cancel, options);
+  // Restore after the first settled paint, unless the user has navigated again.
+  void waitForPaint().then(() => {
+    if (editor !== current || layoutRequest !== request) return;
+    const page = [...document.querySelectorAll('#document [data-page-index]')]
+      .find(node => node.dataset.pageIndex === anchor.index && node.getBoundingClientRect().height > 0);
+    if (!page) return;
+    const rect = page.getBoundingClientRect();
+    scrollBy({ top: rect.top + rect.height * anchor.fraction - y, behavior: 'instant' });
+  }).catch(() => {}).finally(() => {
+    removeEventListener('wheel', cancel, options);
+    removeEventListener('keydown', cancel, options);
+  });
 }
 new ResizeObserver(() => {
   document.documentElement.style.setProperty('--tools-height', tools.offsetHeight + 'px');
 }).observe(tools);
 
 globalThis.localEditor = {
+  applyAppearance(mode, highlight) {
+    appearance = ['light', 'dark'].includes(mode) ? mode : 'system';
+    accent = highlight === 'pine' ? 'pine' : 'neutral';
+    applyPalette();
+  },
   showReview() { reviewPanel?.show(); },
   discardReviewDrafts() { reviewPanel?.discardDrafts(); },
   toggleReview() { document.querySelector('#review-toggle').click(); },
@@ -127,15 +197,29 @@ globalThis.localEditor = {
       commentRevision = cleanCommentRevision = 0;
       reviewPanel?.dispose();
       editor?.destroy();
+      let menuSelection = null;
       editor = new SuperDoc({
         selector: '#document',
         document: new File([bytes], name, { type: mime }),
         documentMode: 'editing',
         ui: {
           comments: false,
+          contextMenu: {
+            openOnSlash: false,
+            menuProvider(context) {
+              menuSelection = context.hasSelection && context.isEditable ? editor.ui.selection.capture() : null;
+              return null;
+            },
+            sections: [{ id: 'local-review', items: [{
+              id: 'local-add-comment', label: 'Add Comment', icon: 'comment',
+              showWhen: context => context.hasSelection && context.isEditable,
+              onSelect: () => reviewPanel?.startComment(menuSelection),
+            }] }],
+          },
           toolbar: {
             container: '#toolbar',
             responsiveTo: 'container',
+            overflow: 'menu',
             items: {
               left: ['undo', 'redo', 'zoom'],
               center: ['font-family', 'font-size', 'bold', 'italic', 'underline', 'text-color',
@@ -290,6 +374,17 @@ if (__EDITOR_PROOF__) {
       const viewport = document.querySelector('#review-content');
       viewport.scrollTop = viewport.scrollHeight; await sleep(80);
       const draftWhileScrolling = input.value === 'Unsubmitted synthetic reply' && document.activeElement === input;
+      const existingZoom = editor.ui.zoom.getSnapshot();
+      const existingPalette = [appearance, accent];
+      const currentTop = viewport.scrollTop;
+      input.setSelectionRange(3, 12);
+      localEditor.applyAppearance('dark', 'pine');
+      const themeRetained = document.documentElement.dataset.appearance === 'dark'
+        && document.documentElement.dataset.accent === 'pine'
+        && document.activeElement === input && input.value === 'Unsubmitted synthetic reply'
+        && input.selectionStart === 3 && input.selectionEnd === 12 && viewport.scrollTop === currentTop
+        && JSON.stringify(editor.ui.zoom.getSnapshot()) === JSON.stringify(existingZoom);
+      localEditor.applyAppearance(...existingPalette);
       viewport.scrollTop = 0; await sleep(80);
       click('#review-done'); toggle.click();
       click('#changes-tab'); click('#comments-tab');
@@ -312,7 +407,7 @@ if (__EDITOR_PROOF__) {
 
       const bubbles = document.querySelectorAll('.floating-comment, .superdoc__right-sidebar').length;
       click('#review-done');
-      return { continuousScroll, scrollChecks: { comments: commentScrolling, changes: changeScrolling }, scrollScriptMs, stayed, opened: available, bubbles, stableComposer, draftRetained, composerReachable, contained, mounted,
+      return { continuousScroll, scrollChecks: { comments: commentScrolling, changes: changeScrolling }, scrollScriptMs, stayed, opened: available, bubbles, stableComposer, draftRetained, themeRetained, composerReachable, contained, mounted,
         comments: comments.length, revisions: revisions.length, labels, closed: panel.hidden && document.activeElement === toggle,
         headerReachable: header.top >= document.querySelector('#tools').getBoundingClientRect().bottom - 1,
         panelStayedOpen: toggle.getAttribute('aria-expanded') === 'false', before };
@@ -355,8 +450,14 @@ if (__EDITOR_PROOF__) {
       const match = await editor.activeEditor.doc.query.match({ select: { type: 'text', pattern: 'Harbour trail restoration' }, require: 'exactlyOne' });
       const result = await editor.ui.selection.applyAndWait(match.items[0].target);
       if (!(result.ok ?? result.success)) throw new Error('Selection could not be applied.');
-      reviewPanel.show(); await sleep(100);
-      document.querySelector('#review-new').click();
+      const menu = editor.ui.contextMenu.open();
+      if (!menu.ok) throw new Error('The context menu did not open: ' + menu.reason);
+      const contextAction = () => [...document.querySelectorAll('button, [role="menuitem"]')]
+        .find(button => !button.closest('#review') && button.textContent.trim() === 'Add Comment');
+      for (let i = 0; i < 35 && !contextAction(); i++) await sleep(40);
+      const addComment = contextAction();
+      if (!addComment) throw new Error('The context menu did not offer Add Comment.');
+      addComment.click();
       const input = document.querySelector('#reply-text'); input.value = 'Synthetic new selection comment'; input.dispatchEvent(new Event('input', { bubbles: true }));
       document.querySelector('#reply-form').requestSubmit();
       for (let i = 0; i < 100 && document.querySelector('#review-status').textContent !== 'Comment added.'; i++) await sleep(40);
@@ -414,6 +515,7 @@ if (__EDITOR_PROOF__) {
         }
         throw new Error('Review row did not appear after the viewport was measured.');
       };
+      (await waitRow(revisions[0])).querySelector('.review-card').click();
       (await waitRow(revisions[0])).querySelector('[aria-label="Accept change"]').click();
       const accepted = await waitStatus('Change accepted.');
       const earlierVersion = await currentVersion();
@@ -430,6 +532,7 @@ if (__EDITOR_PROOF__) {
       const staleClean = await localEditor.confirm(earlierVersion);
       document.querySelector('#changes-tab').click();
       const last = revisions.find(item => item.id !== revisions[0].id && item.id !== revisions[1].id);
+      (await waitRow(last)).querySelector('.review-card').click();
       (await waitRow(last)).querySelector('[aria-label="Reject change"]').click();
       const rejected = await waitStatus('Change rejected.');
       return { reply, accepted, rejected, laterReplyVersionChanged: earlierVersion !== laterVersion, staleSaveRefused: !staleClean };

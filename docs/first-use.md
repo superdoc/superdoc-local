@@ -10,7 +10,7 @@ Open a Word document, review it offline, and save it back to the same file.
 4. Press **⌘S**. **Saved** confirms the file was written and read back.
 5. Open the saved DOCX in Word to continue working there.
 
-Comments and Changes live in the same custom panel. Selecting marked text opens its corresponding item. Selecting a panel item shows its passage without closing Review. Comments include their replies; post a reply before saving it into the Word file. Use Add comment after selecting document text to start a new thread.
+Comments and Changes live in the same custom panel. Selecting marked text opens its corresponding item. Selecting a panel item shows its passage without closing Review. Comments include their replies; post a reply before saving it into the Word file. Select text, then use Add Comment in Review or in the context menu to start a new thread.
 
 Review scrolls vertically through the full list. Its header and reply composer stay outside the scrolling queue. Long lists render a small window of cards while keeping keyboard access to every item. Closing Review preserves your unfinished reply. Unposted drafts are held in memory only; quit and file switching ask before discarding them.
 
@@ -20,15 +20,19 @@ Use **⌃⌘R** to toggle Review. Tab moves through its controls, Space activate
 
 You can open your own DOCX with **Open Word Document**, **⌘O**, drag and drop, or Finder’s **Open With** menu.
 
-## Use a file from Proton Drive
+## Choose an appearance
 
-Make the file available on your Mac through Proton Drive before disconnecting. Open it from its Finder folder, edit it offline, and press **⌘S**. Proton’s app handles syncing when you reconnect and shows its sync status.
+Open Appearance to choose **System**, **Light**, or **Dark** and switch between **Warm Neutral** and **Pine**. The setting changes the app around your document. Your place on the page, zoom, and unfinished replies stay in the editor.
+
+## Use a file from Proton Drive or Google Drive
+
+In Finder, make the DOCX available offline using your drive client. Press **⌘O**, choose the file under Locations, edit it, and press **⌘S**. **Saved** confirms the Mac file. Your drive app shows its own sync status when you reconnect.
 
 If another application or device changes the original, the editor can refuse the save. Use **Save a Copy** to keep your current work in a separate DOCX. When Proton creates a conflict copy, keep both files until you have reviewed the changes.
 
 ## Privacy and saving
 
-The app edits your selected file on your device without a SuperDoc account. It bundles its editor assets and blocks remote editor requests. Proton handles its own sync and encryption. The saved DOCX retains comments and tracked-change author information.
+The app edits your selected file on your device without a SuperDoc account. It bundles its editor assets and blocks remote editor requests. Each drive client handles its own sync and storage. The saved DOCX retains comments and tracked-change author information.
 
 Save explicitly with **⌘S** as you work. Encrypted recovery is enabled by default. After a crash, choose a recovery copy and save it using Save a Copy. Edits after the latest completed checkpoint may be missing. Use File → Recover Edits to check manually. The app menu includes recovery and update controls. **Save a Copy** preserves a separate file and keeps the original document open.
 
