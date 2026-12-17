@@ -12,7 +12,7 @@ if [[ -n "${SUPERDOC_LOCAL_BUILD_NUMBER:-}" ]]; then
     [[ "$SUPERDOC_LOCAL_BUILD_NUMBER" =~ ^[1-9][0-9]*$ ]] || { echo 'Build number must be a positive integer' >&2; exit 1; }
     /usr/libexec/PlistBuddy -c "Set CFBundleVersion $SUPERDOC_LOCAL_BUILD_NUMBER" "$app/Contents/Info.plist"
 fi
-cp build/editor/editor.html Editor/palettes.json Apple/SuperDocMark.webp "$app/Contents/Resources/"
+cp build/editor/{editor.html,editor-versions.json} Editor/palettes.json Apple/SuperDocMark.webp "$app/Contents/Resources/"
 cp "fixtures/Review example.docx" "$app/Contents/Resources/"
 mkdir -p "$app/Contents/Frameworks"
 ditto build/vendor/sparkle/Sparkle.framework "$app/Contents/Frameworks/Sparkle.framework"
@@ -34,7 +34,7 @@ fi
 sdk="$(xcrun --sdk macosx --show-sdk-path)"
 for arch in arm64 x86_64; do
     swiftc -sdk "$sdk" -target "$arch-apple-macosx15.0" -swift-version 6 -O \
-        Apple/FileStore.swift Apple/RecoveryStore.swift Apple/UpdateController.swift Apple/EditorWebView.swift Apple/Appearance.swift Apple/WorkspaceView.swift Apple/Workspace.swift Apple/main.swift -F build/vendor/sparkle -framework Sparkle -Xlinker -rpath -Xlinker @executable_path/../Frameworks -o "build/macos/editor-$arch"
+        Apple/FileStore.swift Apple/RecoveryStore.swift Apple/UpdateController.swift Apple/EditorWebView.swift Apple/Appearance.swift Apple/AboutView.swift Apple/WorkspaceView.swift Apple/Workspace.swift Apple/main.swift -F build/vendor/sparkle -framework Sparkle -Xlinker -rpath -Xlinker @executable_path/../Frameworks -o "build/macos/editor-$arch"
 done
 lipo -create build/macos/editor-arm64 build/macos/editor-x86_64 -output "$app/Contents/MacOS/SuperDocLocal"
 mkdir -p "$app/Contents/Resources/Notices"

@@ -56,6 +56,8 @@ final class Workspace: NSObject, ObservableObject, NSApplicationDelegate, NSWind
     }
 
     private var window: NSWindow?
+    private var aboutWindow: NSWindow?
+    private let aboutInfo = AboutInfo()
 
     init(recoveryStore: RecoveryStore? = nil) {
         self.recoveryStore = recoveryStore
@@ -548,7 +550,8 @@ final class Workspace: NSObject, ObservableObject, NSApplicationDelegate, NSWind
             item.submenu = menu
         }
         let appMenu = root.items[0].submenu!
-        appMenu.addItem(withTitle: "Quit SuperDoc Local", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appMenu.addItem(withTitle: "About SuperDoc Local", action: #selector(showAbout), keyEquivalent: "").target = self
+        appMenu.addItem(.separator())
         appMenu.addItem(withTitle: "Check for Updates…", action: #selector(UpdateController.check), keyEquivalent: "").target = updates
         let automatic = appMenu.addItem(withTitle: "Check for Updates Automatically", action: #selector(UpdateController.toggleAutomatic(_:)), keyEquivalent: "")
         automatic.target = updates
@@ -557,6 +560,8 @@ final class Workspace: NSObject, ObservableObject, NSApplicationDelegate, NSWind
         appMenu.addItem(withTitle: "Encrypted Recovery", action: #selector(toggleRecovery(_:)), keyEquivalent: "").target = self
         appMenu.items.last?.state = recoveryEnabled ? .on : .off
         appMenu.addItem(withTitle: "Delete Recovery Copies…", action: #selector(deleteRecovery), keyEquivalent: "").target = self
+        appMenu.addItem(.separator())
+        appMenu.addItem(withTitle: "Quit SuperDoc Local", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         let file = root.items[1].submenu!
         file.addItem(withTitle: "Recover Edits…", action: #selector(showRecovery), keyEquivalent: "").target = self
         for (title, action, key) in [
@@ -600,6 +605,20 @@ final class Workspace: NSObject, ObservableObject, NSApplicationDelegate, NSWind
         accentItem.submenu = accentMenu
         view.addItem(accentItem)
         app.mainMenu = root
+    }
+
+    @objc private func showAbout() {
+        if let aboutWindow {
+            aboutWindow.makeKeyAndOrderFront(nil)
+            return
+        }
+        let window = NSWindow(contentViewController: NSHostingController(rootView: AboutView(info: aboutInfo)))
+        window.title = "About SuperDoc Local"
+        window.styleMask = [.titled, .closable]
+        window.isReleasedWhenClosed = false
+        aboutWindow = window
+        window.center()
+        window.makeKeyAndOrderFront(nil)
     }
 
     @objc private func toggleReview() {

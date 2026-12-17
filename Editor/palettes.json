@@ -5,7 +5,10 @@
     "raised": "#FFFFFF", "warning": "#FAEFD8", "warningInk": "#573F21",
     "deleted": "#97384A", "inserted": "#1F5A73",
     "neutral": { "accent": "#35302C", "onAccent": "#FFFFFF", "selected": "#EAE5DE" },
-    "pine": { "accent": "#245544", "onAccent": "#FFFFFF", "selected": "#E2EBE4" }
+    "pine": {
+      "accent": "#245544", "onAccent": "#FFFFFF", "selected": "#DDEAE2",
+      "chrome": "#EFF5F0", "panel": "#E9F1EB", "line": "#CBD9CF"
+    }
   },
   "dark": {
     "chrome": "#242321", "panel": "#1E1D1B", "canvas": "#1B1A18",
@@ -13,6 +16,9 @@
     "raised": "#2D2A26", "warning": "#382D20", "warningInk": "#F0D8AE",
     "deleted": "#ECB3BE", "inserted": "#ABDAEF",
     "neutral": { "accent": "#DDD2C3", "onAccent": "#231E19", "selected": "#35312D" },
-    "pine": { "accent": "#ADCBB8", "onAccent": "#192C21", "selected": "#2B3930" }
+    "pine": {
+      "accent": "#ADCBB8", "onAccent": "#192C21", "selected": "#304438",
+      "chrome": "#222D27", "panel": "#1C2721", "line": "#3A4C41"
+    }
   }
 }

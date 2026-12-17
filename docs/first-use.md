@@ -22,7 +22,9 @@ You can open your own DOCX with **Open Word Document**, **⌘O**, drag and drop,
 
 ## Choose an appearance
 
-Choose **View → Appearance** to use **System**, **Light**, or **Dark** and switch between **Warm Neutral** and **Pine**. The setting changes the app around your document. Your place on the page, zoom, and unfinished replies stay in the editor.
+Choose **View → Appearance** for System, Light, or Dark. **View → Accent** switches between Warm Neutral and Pine. Pine tints the toolbar, file header, and Review pane. Your page, zoom, and unfinished replies stay in the editor.
+
+Choose **SuperDoc Local → About SuperDoc Local** for the app build, bundled SuperDoc editor SDK and DOCX Engine versions, and links to both repositories. Last update shows when you first opened this build on this Mac.
 
 ## Use a file from Proton Drive or Google Drive
 

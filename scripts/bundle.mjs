@@ -7,6 +7,9 @@ const require = createRequire(import.meta.url);
 const proof = process.argv.includes('--proof');
 const output = proof ? 'build/proof-editor' : 'build/editor';
 const engine = createRequire(require.resolve('superdoc')).resolve('@superdoc/docx-engine/package.json');
+const { version: editorSDK } = JSON.parse(await readFile(new URL('../node_modules/superdoc/package.json', import.meta.url), 'utf8'));
+const { version: docxEngine } = JSON.parse(await readFile(engine, 'utf8'));
+if (!editorSDK || !docxEngine) throw new Error('Bundled editor version metadata is missing.');
 const workerDirectory = join(dirname(engine), 'dist/assets');
 const workers = {};
 for (const name of await readdir(workerDirectory)) {
@@ -40,4 +43,5 @@ await mkdir(output, { recursive: true });
 await writeFile(join(output, 'editor.html'), template
   .replace('<!--styles-->', () => '<style>' + css.replace(/<\/style/gi, '<\\/style') + '</style>')
   .replace('<!--script-->', () => '<script>' + escapeScript(proofErrors + 'globalThis.packagedWorkers=' + JSON.stringify(workers) + ';' + script) + '</script>'));
+await writeFile(join(output, 'editor-versions.json'), JSON.stringify({ editorSDK, docxEngine }) + '\n');
 console.log('Built the offline editor and ' + Object.keys(workers).length + ' local worker assets.');
