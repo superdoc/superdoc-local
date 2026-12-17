@@ -2,6 +2,10 @@
 
 Open, review, and save Word documents on your Mac. Use a file selected in Finder or choose **Try the Review Example** for a synthetic document with comments and tracked changes.
 
+## Download the Mac preview
+
+Get the [signed and notarized Mac app](https://github.com/superdoc/superdoc-local/releases/tag/v0.2.0), unzip it and move **SuperDoc Local** into Applications. Requires macOS 15 or newer. No build tools or SuperDoc account are needed to use the app. Start with the review example or a copy of your file.
+
 ## Build and run
 
 Install Node 24, Xcode with its command-line tools, and Python 3 for fixture generation and verification. From this repository:
@@ -17,7 +21,7 @@ Use `./scripts/bootstrap.sh --build-only` to build without launching. The script
 
 The output is a universal, sandboxed Mac app with a local ad hoc signature. Internet access is used to install the pinned dependencies. Editing uses the bundled editor and does not require a SuperDoc account.
 
-This is a **Mac developer preview**. Start with the included example or a copy of your file. Distribution signing, notarization, a configured update feed and physical second-device Proton qualification are not included in this source handoff.
+This is a **Mac developer preview**. The downloadable app is signed and notarized; the bootstrap output uses an ad hoc development signature. Continuous spoken VoiceOver, a fresh macOS user account, physical second-device Proton behavior and Intel runtime qualification remain unverified. See the release record for the scope of the completed checks.
 
 Review uses a continuous vertical list with no pagination. Native checks cover small and dense lists, keyboard navigation, distant passage selection and retained reply drafts. See the [verification record](docs/release.md) for completed checks and remaining distribution limits.
 

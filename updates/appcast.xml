@@ -1,10 +1,15 @@
-<?xml version="1.0" encoding="utf-8"?>
-<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
-  <channel>
-    <title>SuperDoc Local updates</title>
-    <link>https://github.com/superdoc/superdoc-local</link>
-    <description>Signed updates for SuperDoc Local on macOS.</description>
-    <language>en</language>
-    <sparkle:bundleIdentifier>dev.superdoc.local</sparkle:bundleIdentifier>
-  </channel>
+<?xml version="1.0" standalone="yes"?>
+<rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+    <channel>
+        <title>SuperDoc Local</title>
+        <item>
+            <title>0.2.0</title>
+            <pubDate>Thu, 17 Dec 2026 07:17:09 -0800</pubDate>
+            <link>https://github.com/superdoc/superdoc-local</link>
+            <sparkle:version>9</sparkle:version>
+            <sparkle:shortVersionString>0.2.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://github.com/superdoc/superdoc-local/releases/download/v0.2.0/SuperDoc-Local-mac.zip" length="12966100" type="application/octet-stream" sparkle:edSignature="bW8ooxme0xnli661m69SI87SXFBVTuw+3goQUrZ5H0Nj/bqeSDJ1XPLFKmnSc0Ez9T+iv8HJciiG6k7yBK0xCg=="/>
+        </item>
+    </channel>
 </rss>

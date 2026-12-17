@@ -32,7 +32,7 @@ The complete four-fixture corpus passed on the subsequent run. The strengthened 
 
 Require Developer ID signing, hardened runtime, successful notarization/stapling and Gatekeeper verification on a fresh user account. Keep the existing bundle identifier. The included notarization script requires the verified release team and profile; there are no signing credentials in source.
 
-Qualify continuous VoiceOver spoken interaction, unaided first use and a real signed updater upgrade/failure path independently. These remain release gates. For the Mac preview, desktop client/web sync checks have a narrower scope than physical second-device qualification; do not describe them as phone proof. Each phone editor requires its own physical-device qualification. This source handoff includes no signed/notarized download. The release feed is prepared but advertises no archive. Automatic update checks default off.
+Qualify continuous VoiceOver spoken interaction, fresh-user and unaided first use independently before a production release. These remain unverified in this Mac developer preview. Signed updater upgrade/failure checks are described below. Desktop client/web sync checks have a narrower scope than physical second-device qualification; do not describe them as phone proof. Each phone editor requires its own physical-device qualification. A [signed and notarized Mac preview](https://github.com/superdoc/superdoc-local/releases/tag/v0.2.0) is available. Its release feed advertises that archive. Automatic update checks default off.
 
 Repeat the Word desktop review/resave/reopen checks on the release candidate. Record Word/macOS versions and exact input/output hashes. A successful app reopen alone is not Word desktop verification.
 
@@ -52,7 +52,7 @@ The synthetic merged-table export was opened and resaved in Microsoft 365 Word 2
 
 A separate bounded Word UI session completed Save As, close and reopen. Inspected reopened-document and native-comment screenshots confirmed the same review state. The returned saved file passed independent OOXML checks, including original embedded PNG bytes. A subsequent optional read-only inspection encountered a file-lock tool error after the requested checks; no additional editing was attempted. Both verification desktops were deallocated and all returned receipt hashes matched. The earlier About-dialog tool exception did not establish close/reopen proof; the second session supplies that evidence.
 
-These observations apply to the synthetic merged-table fixture and tested versions. Production signing, physical second-device Proton, continuous spoken VoiceOver and fresh-user qualification remain separate gates.
+These observations apply to the synthetic merged-table fixture and tested versions. Physical second-device Proton, continuous spoken VoiceOver and fresh-user qualification remain separate checks.
 
 
 ## Native recovery regression and signing setup
@@ -104,3 +104,11 @@ The checks wait for measured virtual rows before clicking them. This avoids trea
 An isolated Developer ID signed build 4 downloaded and installed notarized build 8 through Sparkle 2.11.0 and relaunched successfully. Its installed executable digest matched the final archive. A missing download produced a readable Update Error with a working Cancel Update action. The valid archive signature passed; a modified archive failed signature verification. Installation was postponed for an unposted reply and resumed only after an explicit synthetic-draft discard. These tests used a temporary loopback feed, which was removed afterward; they do not establish public-feed delivery.
 
 This check exposed a window-focus issue: Return to Review left the updater above the document. The native host now raises the document when returning to Review or cancelling the unsaved-file guard. Review focuses the retained reply text. The existing native workspace regression opens a second window and verifies document ordering, composer focus and unchanged draft text, then continues its interrupted-Save recovery checks. The complete WebKit/native suite passed after the correction. The corrected signed candidate and public delivery remain separate qualification steps.
+
+## Downloadable Mac preview, version 0.2.0 (9)
+
+The build from source `68c3ae8396f68ba2b93788a4b596883e131358ac` passed Developer ID signing with hardened runtime, Apple notarization, stapling, strict signature verification, extracted-ZIP Gatekeeper assessment and `syspolicy_check distribution` on the test user account. The anonymously downloaded public ZIP matched SHA-256 `c3a8c269be11f17fb923a6eb5073eec1cfa131bc6f169bc670ec8a2e49c811ee` and passed the same signature/ticket checks. This does not establish a fresh-account launch.
+
+The signed build 8 to 9 update downloaded, installed and relaunched. Its installed executable matched the notarized ZIP. In build 9, Return to Review restored the document and focused the retained reply; Cancel preserved posted edits; Save wrote the same selected Proton file. A subsequent independent Proton web download matched the saved bytes. The same cloud entry retained its initial and edited versions. Scope remains desktop client/web on one physical Mac.
+
+Continuous spoken VoiceOver was not qualified: the native utility enabled its process, but the control runtime could not retrieve its output window. Speech was temporarily muted to avoid interrupting another application. VoiceOver and its speech preference were restored afterward. Existing keyboard, focus and accessibility-tree checks are separate evidence. A fresh-account and independent unaided-use pass also remain unverified. These limitations are carried in the preview release notes.
