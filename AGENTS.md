@@ -12,6 +12,7 @@ This is a macOS 15+ SwiftUI/WebKit DOCX editor. Read README.md first.
 - Preserve `{ id, story }` targets, mutation receipts, serialized saves, revision checks, readback and comment-only dirty tracking.
 - WebKit termination must clear unavailable in-memory drafts and detach its completed recovery checkpoint. Opening another document must retain that unrecovered copy. The default WebKit suite also exercises the real native workspace with isolated recovery storage.
 - Keep replies in native DOCX threads. Unposted drafts stay in memory and must be confirmed before leaving.
+- Configured Mac builds check the HTTPS update feed by default. Preserve the user's saved Sparkle preference and require confirmation before installation. Signing and publishing still use the release feed workflow.
 - Cancelling update installation must return to the document window. Return to Review raises that window and focuses the retained reply draft, even when the updater window was in front. Keep the second-window regression in the native workspace proof.
 - Keep appearance tokens in Editor/palettes.json. Update the live WebView without rebuilding the editor. Exercise retained zoom, scroll and drafts when changing themes, and route SDK context-menu comments to the existing custom panel.
 - No accounts, document telemetry, remote document assets or collaboration backend. Use Finder locations for Proton and Google Drive; the provider owns sync. Confirm local save and provider readback independently.
