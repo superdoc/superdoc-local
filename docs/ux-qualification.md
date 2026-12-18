@@ -9,6 +9,7 @@ The custom panel is the only review interface. Set `ui.comments: false`; never r
 - Keep the header, category tabs and composer reachable. Review is one continuous vertical list, with no page or More buttons. Virtualize long lists with no more than 50 mounted cards, retaining focused and selected rows. Measure variable-height threads and keep logical list positions available to accessibility tools.
 - Keep actions separate from author metadata, wrap long names and retain stable keyed controls during updates.
 - Keep one native file header and one responsive formatting toolbar. Open the SDK menu for document actions and route Add Comment to the custom panel. Editor chrome has no WebKit Reload action.
+- Keep the toolbar and Review anchored at document scroll boundaries. Test a two-finger swipe at both horizontal edges and a vertical scroll with momentum with Review open. Check that a wide, zoomed document still pans within its scroll bounds.
 - Keep the reply composer inside the visible window. The native window owns its size while opening files, showing status, and toggling Review.
 - Appearance and accent changes update the open editor in place. Verify a selected passage, explicit zoom, scroll, and a focused unfinished reply. Use the same synthetic DOCX for light and dark captures.
 - Preserve unfinished replies across thread/tab/panel changes. Failed replies keep their text. Native quit, switching and updates confirm before discarding a draft.

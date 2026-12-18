@@ -1,6 +1,6 @@
 :root {
   font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-  overscroll-behavior-y: none;
+  overscroll-behavior: none;
   scroll-padding-top: var(--tools-height, 0px);
   --review-width: clamp(280px, 29vw, 342px);
   --sd-ui-font-family: -apple-system, BlinkMacSystemFont, sans-serif;
@@ -97,7 +97,7 @@ body { margin: 0; background: var(--canvas); color: var(--ink); }
 #review .review-navigation button { font-size: 12px; padding: 3px 5px; }
 #review .review-navigation .change-arrow { min-width: 28px; font-size: 17px; line-height: 19px; }
 #review #review-done { min-width: 28px; font-size: 17px; color: var(--muted); padding: 2px 5px; }
-#review-content { overflow: auto; flex: 1; min-height: 64px; padding: 0 16px; overscroll-behavior: contain; overflow-anchor: none; }
+#review-content { overflow: auto; flex: 1; min-height: 64px; padding: 0 16px; overscroll-behavior: none contain; overflow-anchor: none; }
 #review-list { position: relative; }
 #review-loading { margin: 0; padding: 8px 16px; flex-shrink: 0; }
 #review-loading:empty, #review-status:empty { display: none; }
