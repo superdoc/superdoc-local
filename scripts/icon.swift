@@ -3,44 +3,56 @@ import Foundation
 
 private let pine = NSColor(srgbRed: 0.16, green: 0.29, blue: 0.23, alpha: 1)
 
-private func drawButterfly() {
-    // Simplify the SuperDoc mark to four wings and a body for small Dock sizes.
-    let left = NSBezierPath()
-    left.move(to: NSPoint(x: 503, y: 496))
-    left.curve(to: NSPoint(x: 337, y: 626), controlPoint1: NSPoint(x: 430, y: 478), controlPoint2: NSPoint(x: 337, y: 530))
-    left.curve(to: NSPoint(x: 361, y: 650), controlPoint1: NSPoint(x: 337, y: 649), controlPoint2: NSPoint(x: 345, y: 657))
-    left.curve(to: NSPoint(x: 503, y: 496), controlPoint1: NSPoint(x: 430, y: 632), controlPoint2: NSPoint(x: 492, y: 562))
-    left.close()
-    NSGradient(starting: NSColor(srgbRed: 0.14, green: 0.67, blue: 0.75, alpha: 1),
-               ending: NSColor(srgbRed: 0.12, green: 0.42, blue: 0.70, alpha: 1))?.draw(in: left, angle: -45)
+private func drawButterfly(in context: CGContext) {
+    let upperWing = NSBezierPath()
+    upperWing.move(to: NSPoint(x: 49, y: 51))
+    upperWing.curve(to: NSPoint(x: 12, y: 88), controlPoint1: NSPoint(x: 42, y: 73), controlPoint2: NSPoint(x: 21, y: 91))
+    upperWing.curve(to: NSPoint(x: 22, y: 54), controlPoint1: NSPoint(x: 5, y: 87), controlPoint2: NSPoint(x: 8, y: 65))
+    upperWing.curve(to: NSPoint(x: 49, y: 51), controlPoint1: NSPoint(x: 31, y: 48), controlPoint2: NSPoint(x: 38, y: 47))
+    upperWing.close()
 
-    let right = NSBezierPath()
-    right.move(to: NSPoint(x: 508, y: 492))
-    right.curve(to: NSPoint(x: 662, y: 606), controlPoint1: NSPoint(x: 530, y: 548), controlPoint2: NSPoint(x: 600, y: 594))
-    right.curve(to: NSPoint(x: 684, y: 589), controlPoint1: NSPoint(x: 678, y: 609), controlPoint2: NSPoint(x: 686, y: 601))
-    right.curve(to: NSPoint(x: 508, y: 492), controlPoint1: NSPoint(x: 675, y: 537), controlPoint2: NSPoint(x: 580, y: 480))
-    right.close()
-    NSGradient(starting: NSColor(srgbRed: 0.40, green: 0.30, blue: 0.68, alpha: 1),
-               ending: NSColor(srgbRed: 0.62, green: 0.36, blue: 0.64, alpha: 1))?.draw(in: right, angle: 43)
+    let lowerWing = NSBezierPath()
+    lowerWing.move(to: NSPoint(x: 49, y: 51))
+    lowerWing.curve(to: NSPoint(x: 22, y: 53), controlPoint1: NSPoint(x: 38, y: 54), controlPoint2: NSPoint(x: 29, y: 55))
+    lowerWing.curve(to: NSPoint(x: 17, y: 32), controlPoint1: NSPoint(x: 16, y: 49), controlPoint2: NSPoint(x: 12, y: 39))
+    lowerWing.curve(to: NSPoint(x: 30, y: 24), controlPoint1: NSPoint(x: 20, y: 27), controlPoint2: NSPoint(x: 24, y: 23))
+    lowerWing.curve(to: NSPoint(x: 49, y: 47), controlPoint1: NSPoint(x: 39, y: 25), controlPoint2: NSPoint(x: 46, y: 37))
+    lowerWing.close()
 
-    let lower = NSBezierPath()
-    lower.move(to: NSPoint(x: 504, y: 499))
-    lower.curve(to: NSPoint(x: 389, y: 411), controlPoint1: NSPoint(x: 456, y: 500), controlPoint2: NSPoint(x: 390, y: 456))
-    lower.curve(to: NSPoint(x: 505, y: 464), controlPoint1: NSPoint(x: 383, y: 371), controlPoint2: NSPoint(x: 467, y: 382))
-    lower.curve(to: NSPoint(x: 601, y: 420), controlPoint1: NSPoint(x: 533, y: 423), controlPoint2: NSPoint(x: 588, y: 391))
-    lower.curve(to: NSPoint(x: 504, y: 499), controlPoint1: NSPoint(x: 615, y: 450), controlPoint2: NSPoint(x: 563, y: 494))
-    lower.close()
-    NSGradient(starting: NSColor(srgbRed: 0.16, green: 0.42, blue: 0.70, alpha: 1),
-               ending: NSColor(srgbRed: 0.46, green: 0.30, blue: 0.65, alpha: 1))?.draw(in: lower, angle: 0)
+    let blue = NSGradient(starting: NSColor(srgbRed: 0.16, green: 0.58, blue: 0.94, alpha: 1),
+                          ending: NSColor(srgbRed: 0.10, green: 0.27, blue: 0.87, alpha: 1))
+    let violet = NSGradient(starting: NSColor(srgbRed: 0.55, green: 0.35, blue: 0.91, alpha: 1),
+                            ending: NSColor(srgbRed: 0.30, green: 0.24, blue: 0.76, alpha: 1))
+    for mirror in [false, true] {
+        context.saveGState()
+        if mirror {
+            context.translateBy(x: 100, y: 0)
+            context.scaleBy(x: -1, y: 1)
+        }
+        violet?.draw(in: lowerWing, angle: 48)
+        blue?.draw(in: upperWing, angle: -48)
+        context.restoreGState()
+    }
 
+    let ink = NSColor(srgbRed: 0.046, green: 0.067, blue: 0.15, alpha: 1)
     let body = NSBezierPath()
-    body.move(to: NSPoint(x: 487, y: 413))
-    body.curve(to: NSPoint(x: 516, y: 516), controlPoint1: NSPoint(x: 499, y: 442), controlPoint2: NSPoint(x: 511, y: 485))
-    body.lineWidth = 15
-    body.lineCapStyle = .round
-    NSColor(srgbRed: 0.13, green: 0.29, blue: 0.48, alpha: 1).set()
-    body.stroke()
-    NSBezierPath(ovalIn: NSRect(x: 505, y: 513, width: 24, height: 24)).fill()
+    body.move(to: NSPoint(x: 46, y: 60))
+    body.curve(to: NSPoint(x: 50, y: 30), controlPoint1: NSPoint(x: 44, y: 50), controlPoint2: NSPoint(x: 46, y: 37))
+    body.curve(to: NSPoint(x: 54, y: 60), controlPoint1: NSPoint(x: 54, y: 37), controlPoint2: NSPoint(x: 56, y: 50))
+    body.close()
+    ink.setFill()
+    body.fill()
+    NSBezierPath(ovalIn: NSRect(x: 45.4, y: 58, width: 9.2, height: 9.2)).fill()
+
+    let antennae = NSBezierPath()
+    antennae.move(to: NSPoint(x: 48, y: 65))
+    antennae.curve(to: NSPoint(x: 42, y: 77), controlPoint1: NSPoint(x: 48, y: 70), controlPoint2: NSPoint(x: 45, y: 74))
+    antennae.move(to: NSPoint(x: 52, y: 65))
+    antennae.curve(to: NSPoint(x: 58, y: 77), controlPoint1: NSPoint(x: 52, y: 70), controlPoint2: NSPoint(x: 55, y: 74))
+    antennae.lineWidth = 2.3
+    antennae.lineCapStyle = .round
+    ink.setStroke()
+    antennae.stroke()
 }
 
 // Draw the artwork at each native icon size so small sizes stay sharp.
@@ -64,9 +76,10 @@ func icon(pixels: Int) throws -> Data {
     // Center the butterfly above the small status badge.
     NSGraphicsContext.saveGraphicsState()
     context.cgContext.translateBy(x: 514, y: 548)
-    context.cgContext.scaleBy(x: 1.74, y: 1.74)
-    context.cgContext.translateBy(x: -510, y: -522)
-    drawButterfly()
+    context.cgContext.rotate(by: -.pi / 24)
+    context.cgContext.scaleBy(x: 7.5, y: 7.5)
+    context.cgContext.translateBy(x: -50, y: -56)
+    drawButterfly(in: context.cgContext)
     NSGraphicsContext.restoreGraphicsState()
 
     context.cgContext.translateBy(x: 64, y: -11)
