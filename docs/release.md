@@ -32,7 +32,7 @@ The complete four-fixture corpus passed on the subsequent run. The strengthened 
 
 Require Developer ID signing, hardened runtime, successful notarization/stapling and Gatekeeper verification on a fresh user account. Keep the existing bundle identifier. The included notarization script requires the verified release team and profile; there are no signing credentials in source.
 
-Qualify continuous VoiceOver spoken interaction, fresh-user and unaided first use independently before a production release. These remain unverified in this Mac developer preview. Signed updater upgrade/failure checks are described below. Desktop client/web sync checks have a narrower scope than physical second-device qualification; do not describe them as phone proof. Each phone editor requires its own physical-device qualification. The [signed and notarized 0.2.6 Mac preview](https://github.com/superdoc/superdoc-local/releases/tag/v0.2.6) enables periodic checks by default and honors any saved setting. Installation requires confirmation. Review the [update feed and checks](../updates/README.md) before distributing it.
+Qualify continuous VoiceOver spoken interaction, fresh-user and unaided first use independently before a production release. These remain unverified in this Mac developer preview. Signed updater upgrade/failure checks are described below. Desktop client/web sync checks have a narrower scope than physical second-device qualification; do not describe them as phone proof. Each phone editor requires its own physical-device qualification. The [signed and notarized 0.2.7 Mac preview](https://github.com/superdoc/superdoc-local/releases/tag/v0.2.7) enables periodic checks by default and honors any saved setting. Installation requires confirmation. Review the [update feed and checks](../updates/README.md) before distributing it.
 
 Repeat the Word desktop review/resave/reopen checks on the release candidate. Record Word/macOS versions and exact input/output hashes. A successful app reopen alone is not Word desktop verification.
 
@@ -183,3 +183,9 @@ The [native qualification](https://github.com/superdoc/superdoc-local/actions/ru
 [Mac preview 0.2.6](https://github.com/superdoc/superdoc-local/releases/tag/v0.2.6) ships build 19 from source commit `4f5fe5ebac2d`, with editor 2.41.1 and DOCX Engine 0.40.0. Apple accepted notarization `6a5b5191-ef01-4a4b-b7c4-6cb54a044594`. The ZIP SHA-256 is `ba1c1d9ab4be4750ff6f460e0ad5db4762e4d039d0a9afc31fa2060d05f3e666`.
 
 A physical trackpad retest confirmed that the toolbar stays in place. Native WebKit checks confirmed toolbar and Review alignment at four window sizes and zoom settings. A 200% zoom check confirmed the document still pans and scrolls with Review open. The signed build 18 to 19 upgrade installed and relaunched from an isolated feed.
+
+## 0.2.7 Open a recovery copy
+
+[Mac preview 0.2.7](https://github.com/superdoc/superdoc-local/releases/tag/v0.2.7) ships build 20 from source commit `29b4c8394d3e`, with editor 2.41.1 and DOCX Engine 0.40.0. Apple accepted notarization `358b5e27-c82a-4d8e-b3b1-c9464faabaa0`. The ZIP SHA-256 is `cb14fa109d17faf1e425b2a29a68d06f541235374c67bd7d5a101ede017b8b03`.
+
+The native recovery prompt shows **Unsaved edits found** and **Open Copy**. The signed app displayed the approved wording. A synthetic checkpoint was still available after Cancel, and Open Copy followed by Save a Copy produced a valid DOCX with its review markup. The signed build 19 to 20 upgrade installed and relaunched from an isolated feed.
