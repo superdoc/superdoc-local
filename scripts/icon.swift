@@ -57,54 +57,28 @@ func icon(pixels: Int) throws -> Data {
     // Match the Monarch tile's inset and corner radius at the 1024-point size.
     let tile = NSBezierPath(roundedRect: NSRect(x: 64, y: 64, width: 896, height: 896),
         xRadius: 198, yRadius: 198)
-    NSGradient(starting: NSColor(srgbRed: 0.90, green: 0.91, blue: 0.93, alpha: 1),
-        ending: NSColor(srgbRed: 0.985, green: 0.985, blue: 0.99, alpha: 1))?.draw(in: tile, angle: 90)
+    let white = NSColor(srgbRed: 0.984, green: 0.984, blue: 0.984, alpha: 1)
+    white.setFill()
+    tile.fill()
 
-    // Keep the larger document, butterfly and seal centered inside the tile.
-    let artworkScale: CGFloat = 1.5
-    context.cgContext.translateBy(x: 512, y: 512)
-    context.cgContext.scaleBy(x: artworkScale, y: artworkScale)
-    context.cgContext.translateBy(x: -541, y: -488)
-
-    let paper = NSBezierPath()
-    paper.move(to: NSPoint(x: 343, y: 256))
-    paper.line(to: NSPoint(x: 677, y: 256))
-    paper.curve(to: NSPoint(x: 708, y: 287), controlPoint1: NSPoint(x: 694, y: 256), controlPoint2: NSPoint(x: 708, y: 270))
-    paper.line(to: NSPoint(x: 708, y: 617))
-    paper.line(to: NSPoint(x: 567, y: 760))
-    paper.line(to: NSPoint(x: 343, y: 760))
-    paper.curve(to: NSPoint(x: 312, y: 729), controlPoint1: NSPoint(x: 326, y: 760), controlPoint2: NSPoint(x: 312, y: 746))
-    paper.line(to: NSPoint(x: 312, y: 287))
-    paper.curve(to: NSPoint(x: 343, y: 256), controlPoint1: NSPoint(x: 312, y: 270), controlPoint2: NSPoint(x: 326, y: 256))
-    paper.close()
+    // Give the butterfly the main area and leave room for the check below it.
     NSGraphicsContext.saveGraphicsState()
-    let shadow = NSShadow()
-    shadow.shadowColor = NSColor(srgbRed: 0.19, green: 0.17, blue: 0.13, alpha: 0.25)
-    shadow.shadowOffset = NSSize(width: 0, height: -12 * scale * artworkScale)
-    shadow.shadowBlurRadius = 20 * scale * artworkScale
-    shadow.set()
-    NSColor(srgbRed: 1, green: 0.987, blue: 0.957, alpha: 1).setFill()
-    paper.fill()
-    NSGraphicsContext.restoreGraphicsState()
-    paper.lineWidth = 3
-    NSColor(srgbRed: 0.74, green: 0.71, blue: 0.65, alpha: 1).setStroke()
-    paper.stroke()
-    let fold = NSBezierPath()
-    fold.move(to: NSPoint(x: 567, y: 760))
-    fold.line(to: NSPoint(x: 708, y: 617))
-    fold.line(to: NSPoint(x: 584, y: 617))
-    fold.curve(to: NSPoint(x: 567, y: 635), controlPoint1: NSPoint(x: 575, y: 617), controlPoint2: NSPoint(x: 567, y: 625))
-    fold.close()
-    NSColor(srgbRed: 0.88, green: 0.85, blue: 0.78, alpha: 1).setFill()
-    fold.fill()
+    context.cgContext.translateBy(x: 482, y: 565)
+    context.cgContext.scaleBy(x: 1.74, y: 1.74)
+    context.cgContext.translateBy(x: -510, y: -522)
     drawButterfly()
+    NSGraphicsContext.restoreGraphicsState()
+
+    context.cgContext.translateBy(x: 512, y: 512)
+    context.cgContext.scaleBy(x: 1.5, y: 1.5)
+    context.cgContext.translateBy(x: -541, y: -488)
 
     // A separate pine seal keeps the local-file cue visible without covering the wings.
     let seal = NSBezierPath(ovalIn: NSRect(x: 580, y: 216, width: 190, height: 190))
     pine.setFill()
     seal.fill()
     seal.lineWidth = 14
-    NSColor(srgbRed: 0.96, green: 0.93, blue: 0.87, alpha: 1).setStroke()
+    white.setStroke()
     seal.stroke()
     let mark = NSBezierPath()
     mark.move(to: NSPoint(x: 629, y: 310))
