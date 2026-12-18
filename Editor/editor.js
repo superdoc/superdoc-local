@@ -407,13 +407,26 @@ if (__EDITOR_PROOF__) {
       };
       if (panel.hidden) toggle.click();
       click('#comments-tab');
-      const initialScroll = scrollY;
-      const toolbarIsFixed = () => Math.abs(tools.getBoundingClientRect().top) < 1
-        && Math.abs(panel.getBoundingClientRect().top - tools.getBoundingClientRect().bottom) < 1;
-      const initialAlignment = toolbarIsFixed();
-      scrollTo(0, document.scrollingElement.scrollHeight);
-      const toolbarAnchored = initialAlignment && toolbarIsFixed();
-      scrollTo(0, initialScroll);
+      const scroller = document.scrollingElement;
+      const initialScroll = { left: scrollX, top: scrollY, behavior: 'instant' };
+      const pageScrollStyle = getComputedStyle(scroller);
+      const reviewScrollStyle = getComputedStyle(document.querySelector('#review-content'));
+      const boundariesContained = pageScrollStyle.overscrollBehaviorX === 'none'
+        && pageScrollStyle.overscrollBehaviorY === 'none'
+        && reviewScrollStyle.overscrollBehaviorX === 'none'
+        && reviewScrollStyle.overscrollBehaviorY === 'contain';
+      const chromeIsFixed = () => {
+        const toolbar = tools.getBoundingClientRect();
+        const review = panel.getBoundingClientRect();
+        return Math.abs(toolbar.top) < 1 && Math.abs(toolbar.left) < 1
+          && Math.abs(toolbar.right - scroller.clientWidth) < 1
+          && Math.abs(review.top - toolbar.bottom) < 1
+          && Math.abs(review.right - toolbar.right) < 1;
+      };
+      const initialAlignment = chromeIsFixed();
+      scrollTo({ left: scroller.scrollWidth, top: scroller.scrollHeight, behavior: 'instant' });
+      const toolbarAnchored = boundariesContained && initialAlignment && chromeIsFixed();
+      scrollTo(initialScroll);
       const commentScrolling = await checkScrolling('comments', comments.filter(t => !t.parentCommentId && !t.isInternal && !t.trackedChange));
       const before = scrollY;
       if (root) { editor.ui.comments.setActive(root.id); await editor.ui.comments.scrollTo(root.id); }

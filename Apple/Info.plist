@@ -7,8 +7,8 @@
 <key>CFBundleExecutable</key><string>SuperDocLocal</string>
 <key>CFBundleIconFile</key><string>Local</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.2.5</string>
-<key>CFBundleVersion</key><string>18</string>
+<key>CFBundleShortVersionString</key><string>0.2.6</string>
+<key>CFBundleVersion</key><string>19</string>
 <key>LSMinimumSystemVersion</key><string>15.0</string>
 <key>SUEnableAutomaticChecks</key><true/>
 <key>SUEnableInstallerLauncherService</key><true/>
