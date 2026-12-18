@@ -1,5 +1,7 @@
 :root {
   font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  overscroll-behavior-y: none;
+  scroll-padding-top: var(--tools-height, 0px);
   --review-width: clamp(280px, 29vw, 342px);
   --sd-ui-font-family: -apple-system, BlinkMacSystemFont, sans-serif;
   --sd-ui-bg: var(--raised);
@@ -39,7 +41,7 @@
 :root[data-appearance="dark"] { color-scheme: dark; }
 body { margin: 0; background: var(--canvas); color: var(--ink); }
 #tools {
-  display: flex; align-items: center; position: sticky; top: 0; z-index: 12;
+  display: flex; align-items: center; position: fixed; inset: 0 0 auto; z-index: 12;
   background: var(--chrome); border-bottom: 1px solid var(--line);
 }
 #tools[hidden], #review[hidden], #review [hidden] { display: none; }
@@ -73,7 +75,7 @@ body { margin: 0; background: var(--canvas); color: var(--ink); }
   min-height: 75vh; padding: 24px 12px 44px; color-scheme: light;
   --sd-layout-page-bg: #fff;
 }
-#workspace { position: relative; }
+#workspace { position: relative; padding-top: var(--tools-height, 0px); }
 #workspace.review-open #document { margin-right: var(--review-width); }
 #review {
   position: fixed; z-index: 11; top: var(--tools-height, 42px); right: 0; bottom: 0;

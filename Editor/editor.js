@@ -135,6 +135,19 @@ function encode(blob) {
   });
 }
 
+async function embedLocalImage(file) {
+  if (file.size === 0 || file.size > 40 * 1024 * 1024) throw new Error('Invalid image size.');
+  const bytes = new Uint8Array(await file.slice(0, 8).arrayBuffer());
+  const png = [137, 80, 78, 71, 13, 10, 26, 10].every((byte, index) => bytes[index] === byte);
+  const jpeg = bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255;
+  if (!png && !jpeg) throw new Error('Unsupported image format.');
+  const src = `data:image/${png ? 'png' : 'jpeg'};base64,${await encode(file)}`;
+  const image = new Image();
+  image.src = src;
+  await image.decode();
+  return src;
+}
+
 let layoutRequest = 0;
 function applyLayout(change) {
   const current = editor;
@@ -174,8 +187,16 @@ function applyLayout(change) {
     removeEventListener('keydown', cancel, options);
   });
 }
+let toolbarMeasurement = 0;
 new ResizeObserver(() => {
-  document.documentElement.style.setProperty('--tools-height', tools.offsetHeight + 'px');
+  cancelAnimationFrame(toolbarMeasurement);
+  toolbarMeasurement = requestAnimationFrame(() => {
+    const root = document.documentElement;
+    const height = `${tools.offsetHeight}px`;
+    if (root.style.getPropertyValue('--tools-height') !== height) {
+      root.style.setProperty('--tools-height', height);
+    }
+  });
 }).observe(tools);
 
 globalThis.localEditor = {
@@ -202,6 +223,10 @@ globalThis.localEditor = {
         selector: '#document',
         document: new File([bytes], name, { type: mime }),
         documentMode: 'editing',
+        handleImageUpload(file) {
+          send({ type: 'imageImporting' });
+          return embedLocalImage(file);
+        },
         ui: {
           comments: false,
           contextMenu: {
@@ -256,6 +281,10 @@ globalThis.localEditor = {
           }
         },
         onException(event) {
+          if (event?.itemName === 'image') {
+            send({ type: 'imageError' });
+            return;
+          }
           const debug = __EDITOR_PROOF__ ? [String(event?.error), event?.error?.stack, event?.code, event?.message].filter(Boolean).join(' | ') : '';
           send({ type: 'error', message: 'SuperDoc could not open or render this document. ' + debug });
         },
@@ -301,6 +330,26 @@ if (__EDITOR_PROOF__) {
   const violations = [];
   addEventListener('securitypolicyviolation', event => violations.push({ directive: event.effectiveDirective, blocked: event.blockedURI }));
   globalThis.localProof = {
+    async imageInput() {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 24;
+      const context = canvas.getContext('2d');
+      context.fillStyle = '#245544';
+      context.fillRect(0, 0, 24, 24);
+      const formats = ['png', 'jpeg'];
+      for (const format of formats) {
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/' + format));
+        if (!blob) throw new Error('Synthetic image could not be generated.');
+        const uri = await embedLocalImage(new File([blob], 'fixture.' + format, { type: blob.type }));
+        if (!uri.startsWith('data:image/' + format + ';base64,')) throw new Error('Image was not embedded locally.');
+      }
+      try {
+        await embedLocalImage(new File(['not an image'], 'invalid.png', { type: 'image/png' }));
+      } catch {
+        return { validated: true };
+      }
+      throw new Error('Image validation accepted a damaged file.');
+    },
     async captureReview() {
       await Promise.all([ready(editor.ui.comments), ready(editor.ui.trackChanges)]);
       localEditor.showReview();
@@ -358,6 +407,13 @@ if (__EDITOR_PROOF__) {
       };
       if (panel.hidden) toggle.click();
       click('#comments-tab');
+      const initialScroll = scrollY;
+      const toolbarIsFixed = () => Math.abs(tools.getBoundingClientRect().top) < 1
+        && Math.abs(panel.getBoundingClientRect().top - tools.getBoundingClientRect().bottom) < 1;
+      const initialAlignment = toolbarIsFixed();
+      scrollTo(0, document.scrollingElement.scrollHeight);
+      const toolbarAnchored = initialAlignment && toolbarIsFixed();
+      scrollTo(0, initialScroll);
       const commentScrolling = await checkScrolling('comments', comments.filter(t => !t.parentCommentId && !t.isInternal && !t.trackedChange));
       const before = scrollY;
       if (root) { editor.ui.comments.setActive(root.id); await editor.ui.comments.scrollTo(root.id); }
@@ -421,7 +477,7 @@ if (__EDITOR_PROOF__) {
 
       const bubbles = document.querySelectorAll('.floating-comment, .superdoc__right-sidebar').length;
       click('#review-done');
-      return { continuousScroll, scrollChecks: { comments: commentScrolling, changes: changeScrolling }, scrollScriptMs, stayed, opened: available, bubbles, stableComposer, draftRetained, themeRetained, paletteVisible, composerReachable, contained, mounted,
+      return { continuousScroll, scrollChecks: { comments: commentScrolling, changes: changeScrolling }, scrollScriptMs, stayed, opened: available, bubbles, stableComposer, draftRetained, themeRetained, paletteVisible, toolbarAnchored, composerReachable, contained, mounted,
         comments: comments.length, revisions: revisions.length, labels, closed: panel.hidden && document.activeElement === toggle,
         headerReachable: header.top >= document.querySelector('#tools').getBoundingClientRect().bottom - 1,
         panelStayedOpen: toggle.getAttribute('aria-expanded') === 'false', before };

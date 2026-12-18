@@ -14,6 +14,9 @@ final class Workspace: NSObject, ObservableObject, NSApplicationDelegate, NSWind
     @Published private(set) var problem: String? {
         didSet { if let problem, problem != oldValue { announce(problem) } }
     }
+    @Published var imageProblem: String? {
+        didSet { if let imageProblem, imageProblem != oldValue { announce(imageProblem) } }
+    }
     @Published private(set) var canRetryOpen = false
     @Published private(set) var canRecover = false
     @Published var name = ""
@@ -28,11 +31,15 @@ final class Workspace: NSObject, ObservableObject, NSApplicationDelegate, NSWind
     }
     @Published var reviewDraftPresent = false
     @Published var dirty = false
-    @Published var ready = false
+    @Published var ready = false {
+        didSet { updateSaveMenu() }
+    }
     @Published var busy = false
     private var lastOpen: (() -> Void)?
     private var openingID: UUID?
-    private var source: URL?
+    private var source: URL? {
+        didSet { updateSaveMenu() }
+    }
     private var baseline: Data?
     private var uncertain: Data?
     private var saving = false
@@ -49,13 +56,21 @@ final class Workspace: NSObject, ObservableObject, NSApplicationDelegate, NSWind
     private var keyRetryAfter = Date.distantPast
     private var keyFailure: String?
     private var recoveryEnabled: Bool { !UserDefaults.standard.bool(forKey: "recoveryDisabled") }
-    @Published private(set) var recoveryStatus = "" {
+    @Published private(set) var recoveryWarning: String? {
         didSet {
-            if recoveryStatus != oldValue, !recoveryStatus.isEmpty { announce(recoveryStatus) }
+            if let recoveryWarning, recoveryWarning != oldValue, dirty { announce(recoveryWarning) }
         }
+    }
+    var isReviewExample: Bool { ready && source == nil && !recoveredNeedsSave }
+    var canSaveCopySeparately: Bool { ready && source != nil }
+    var saveTitle: String {
+        if isReviewExample { return "Save Example…" }
+        return ready && source == nil ? "Save a Copy…" : "Save"
     }
 
     private var window: NSWindow?
+    private weak var saveMenuItem: NSMenuItem?
+    private weak var copyMenuItem: NSMenuItem?
     private var aboutWindow: NSWindow?
     private let aboutInfo = AboutInfo()
 
@@ -95,7 +110,7 @@ final class Workspace: NSObject, ObservableObject, NSApplicationDelegate, NSWind
         NSApplication.shared.activate(ignoringOtherApps: true)
         if recoveryStore == nil {
             do { recoveryStore = try RecoveryStore() }
-            catch { recoveryStatus = "Recovery unavailable" }
+            catch { recoveryWarning = "Recovery is unavailable. Save your edits to a Word file." }
         }
         recoveryTask = Task { [weak self] in
             while !Task.isCancelled {
@@ -154,7 +169,7 @@ final class Workspace: NSObject, ObservableObject, NSApplicationDelegate, NSWind
         let alert = NSAlert()
         alert.messageText = "Save your changes?"
         alert.informativeText = "Save your edits before leaving this document."
-        alert.addButton(withTitle: "Save")
+        alert.addButton(withTitle: saveTitle)
         alert.addButton(withTitle: "Cancel").keyEquivalent = "\u{1b}"
         alert.addButton(withTitle: "Discard Changes").keyEquivalent = ""
         switch alert.runModal() {
@@ -162,7 +177,7 @@ final class Workspace: NSObject, ObservableObject, NSApplicationDelegate, NSWind
             if let source {
                 persist(to: source, copy: false, then: proceed)
             } else {
-                chooseCopy(then: proceed)
+                chooseCopy(savingExample: isReviewExample, then: proceed)
             }
         case .alertThirdButtonReturn:
             if clearDirty { clearCheckpoint(); isDirty(false) }
@@ -207,6 +222,7 @@ final class Workspace: NSObject, ObservableObject, NSApplicationDelegate, NSWind
         let attempt = UUID()
         openingID = attempt
         problem = nil
+        imageProblem = nil
         canRetryOpen = false
         window?.makeFirstResponder(nil)
         Task { [weak self] in
@@ -224,6 +240,10 @@ final class Workspace: NSObject, ObservableObject, NSApplicationDelegate, NSWind
                 }
                 guard openingID == attempt else { return }
                 let next = EditorWebView()
+                next.canChooseImage = { [weak self, weak next] in
+                    guard let self, let next else { return false }
+                    return self.ready && !self.busy && self.editor === next
+                }
                 next.applyAppearance(appearance.rawValue, accent: accent.rawValue)
                 pendingEditor = next
                 next.onMessage = { [weak self, weak next] type, message in
@@ -277,21 +297,25 @@ final class Workspace: NSObject, ObservableObject, NSApplicationDelegate, NSWind
 
     @objc func save() {
         guard ready, !busy else { return }
-        guard let source else { saveCopy(); return }
+        guard let source else { chooseCopy(savingExample: isReviewExample); return }
         persist(to: source, copy: false)
     }
 
     @objc func saveCopy() { chooseCopy() }
 
-    private func chooseCopy(then: (() -> Void)? = nil) {
+    private func chooseCopy(savingExample: Bool = false, then: (() -> Void)? = nil) {
         guard ready, !busy, let window, window.attachedSheet == nil else { return }
         let panel = NSSavePanel()
-        panel.title = "Save a Copy"
+        panel.title = savingExample ? "Save Review Example" : "Save a Copy"
+        panel.message = savingExample ? "Choose where to save the review example. Future saves will update this file." : nil
         panel.allowedContentTypes = [wordType]
         panel.canCreateDirectories = true
-        panel.nameFieldStringValue = URL(fileURLWithPath: name).deletingPathExtension().lastPathComponent + " copy.docx"
-        panel.beginSheetModal(for: window) { [weak self] result in
-            if result == .OK, let url = panel.url { self?.persist(to: url, copy: true, then: then) }
+        panel.nameFieldStringValue = savingExample ? "Review example.docx" :
+            URL(fileURLWithPath: name).deletingPathExtension().lastPathComponent + " copy.docx"
+        let host = editor
+        panel.beginSheetModal(for: window) { [weak self, weak host] result in
+            guard result == .OK, let self, let host, self.editor === host, let url = panel.url else { return }
+            self.persist(to: url, copy: true, then: then)
         }
     }
 
@@ -375,6 +399,13 @@ final class Workspace: NSObject, ObservableObject, NSApplicationDelegate, NSWind
             isDirty(message["dirty"] as? Bool == true || recoveredNeedsSave)
             if !dirty { clearCheckpoint() }
             if dirty, !busy { status = "Unsaved edits" }
+            if dirty, recoveryEnabled, recoveryStore == nil {
+                recoveryWarning = "Recovery is unavailable. Save your edits to a Word file."
+            }
+        case "imageError":
+            imageProblem = "Could not insert the image. Choose a readable PNG or JPEG up to 40 MB."
+        case "imageImporting":
+            imageProblem = nil
         case "error":
             if !saving { busy = false }
             problem = message["message"] as? String ?? "The editor could not complete the operation."
@@ -391,7 +422,7 @@ final class Workspace: NSObject, ObservableObject, NSApplicationDelegate, NSWind
             // Opening another file must not delete the only recoverable edits.
             recoveryID = UUID()
             checkpointVersion = nil
-            recoveryStatus = ""
+            recoveryWarning = nil
             canRecover = recoveryStore != nil
             let explanation = hadUnsavedEdits ? "The editor closed unexpectedly. Check Recover Edits for a recovery copy. Edits after its checkpoint may be missing." :
                 "The editor closed unexpectedly. Reopen the file to continue."
@@ -423,10 +454,10 @@ final class Workspace: NSObject, ObservableObject, NSApplicationDelegate, NSWind
             try recoveryStore.save(RecoveryDocument(id: id, name: displayName,
                 bytes: snapshot.bytes, revision: snapshot.version, date: Date()), using: key)
             checkpointVersion = snapshot.version
-            recoveryStatus = "Recovery copy secured"
+            recoveryWarning = nil
         } catch {
             guard id == recoveryID, editor === host, ready, dirty, recoveryEnabled else { return }
-            recoveryStatus = (error as? RecoveryError)?.errorDescription ?? "Recovery is unavailable. Save your edits to a Word file."
+            recoveryWarning = (error as? RecoveryError)?.errorDescription ?? "Recovery is unavailable. Save your edits to a Word file."
         }
     }
 
@@ -446,10 +477,9 @@ final class Workspace: NSObject, ObservableObject, NSApplicationDelegate, NSWind
                 self?.keyLoadStarted = nil
             }
         }
-        if let started = keyLoadStarted, Date().timeIntervalSince(started) < 5 {
-            recoveryStatus = "Preparing recovery…"
-        } else {
-            recoveryStatus = keyFailure ?? "Recovery is delayed. Save your edits to a Word file."
+        if let keyFailure { recoveryWarning = keyFailure }
+        else if let started = keyLoadStarted, Date().timeIntervalSince(started) >= 5 {
+            recoveryWarning = "Recovery is delayed. Save your edits to a Word file."
         }
         return nil
     }
@@ -457,9 +487,9 @@ final class Workspace: NSObject, ObservableObject, NSApplicationDelegate, NSWind
     private func clearCheckpoint() {
         do {
             try recoveryStore?.remove(recoveryID)
-            recoveryStatus = ""
+            recoveryWarning = nil
             checkpointVersion = nil
-        } catch { recoveryStatus = "Could not remove recovery copy" }
+        } catch { recoveryWarning = "Could not remove the recovery copy. Try again from the app menu." }
     }
 
     @objc func showRecovery() { offerRecovery() }
@@ -510,7 +540,7 @@ final class Workspace: NSObject, ObservableObject, NSApplicationDelegate, NSWind
     @objc private func toggleRecovery(_ item: NSMenuItem) {
         UserDefaults.standard.set(recoveryEnabled, forKey: "recoveryDisabled")
         item.state = recoveryEnabled ? .on : .off
-        recoveryStatus = recoveryEnabled ? "" : "Recovery is off"
+        recoveryWarning = nil
         checkpointVersion = nil
     }
 
@@ -525,7 +555,7 @@ final class Workspace: NSObject, ObservableObject, NSApplicationDelegate, NSWind
         do {
             try recoveryStore?.removeAll()
             UserDefaults.standard.set(true, forKey: "recoveryDisabled")
-            recoveryStatus = "Recovery is off"
+            recoveryWarning = nil
             installMenu()
         } catch { problem = "Recovery copies could not be deleted. Try again." }
     }
@@ -567,11 +597,16 @@ final class Workspace: NSObject, ObservableObject, NSApplicationDelegate, NSWind
         for (title, action, key) in [
             ("Open…", #selector(chooseFile), "o"),
             ("Open Review Example", #selector(openSample), ""),
-            ("Save", #selector(save), "s"),
-            ("Save a Copy…", #selector(saveCopy), "S"),
         ] {
             file.addItem(withTitle: title, action: action, keyEquivalent: key).target = self
         }
+        let saveItem = file.addItem(withTitle: saveTitle, action: #selector(save), keyEquivalent: "s")
+        saveItem.target = self
+        saveMenuItem = saveItem
+        let copyItem = file.addItem(withTitle: "Save a Copy…", action: #selector(saveCopy), keyEquivalent: "S")
+        copyItem.target = self
+        copyMenuItem = copyItem
+        updateSaveMenu()
         file.addItem(.separator())
         file.addItem(withTitle: "Close Window", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         let edit = root.items[2].submenu!
@@ -605,6 +640,11 @@ final class Workspace: NSObject, ObservableObject, NSApplicationDelegate, NSWind
         accentItem.submenu = accentMenu
         view.addItem(accentItem)
         app.mainMenu = root
+    }
+
+    private func updateSaveMenu() {
+        saveMenuItem?.title = saveTitle
+        copyMenuItem?.isHidden = ready && !canSaveCopySeparately
     }
 
     @objc private func showAbout() {
