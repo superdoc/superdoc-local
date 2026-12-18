@@ -32,7 +32,7 @@ The complete four-fixture corpus passed on the subsequent run. The strengthened 
 
 Require Developer ID signing, hardened runtime, successful notarization/stapling and Gatekeeper verification on a fresh user account. Keep the existing bundle identifier. The included notarization script requires the verified release team and profile; there are no signing credentials in source.
 
-Qualify continuous VoiceOver spoken interaction, fresh-user and unaided first use independently before a production release. These remain unverified in this Mac developer preview. Signed updater upgrade/failure checks are described below. Desktop client/web sync checks have a narrower scope than physical second-device qualification; do not describe them as phone proof. Each phone editor requires its own physical-device qualification. The [signed and notarized 0.2.4 Mac preview](https://github.com/superdoc/superdoc-local/releases/tag/v0.2.4) enables periodic checks by default and honors any saved setting. Installation requires confirmation. Review the [update feed and checks](../updates/README.md) before distributing it.
+Qualify continuous VoiceOver spoken interaction, fresh-user and unaided first use independently before a production release. These remain unverified in this Mac developer preview. Signed updater upgrade/failure checks are described below. Desktop client/web sync checks have a narrower scope than physical second-device qualification; do not describe them as phone proof. Each phone editor requires its own physical-device qualification. The [signed and notarized 0.2.5 Mac preview](https://github.com/superdoc/superdoc-local/releases/tag/v0.2.5) enables periodic checks by default and honors any saved setting. Installation requires confirmation. Review the [update feed and checks](../updates/README.md) before distributing it.
 
 Repeat the Word desktop review/resave/reopen checks on the release candidate. Record Word/macOS versions and exact input/output hashes. A successful app reopen alone is not Word desktop verification.
 
@@ -169,3 +169,11 @@ Apple accepted notarization `456a501f-687b-4516-b28c-8891c5a61285` for build 17 
 [Mac qualification](https://github.com/superdoc/superdoc-local/actions/runs/50156453163) verified the native Accent menu, light and dark changes in the toolbar and Review pane, the unchanged Word page, draft retention, and the bundled versions in the About window. The release keeps SuperDoc editor SDK 2.41.1 and DOCX Engine 0.40.0.
 
 Build 16 upgraded to the signed build 17 on an isolated Sparkle feed. **Return to Review** left the unfinished synthetic reply in place. After clearing that test draft, the update installed and relaunched. About showed the app version, both bundled versions, the first launch time, and both GitHub links.
+
+## 0.2.5 First save, toolbar, and image insertion
+
+[Mac preview 0.2.5](https://github.com/superdoc/superdoc-local/releases/tag/v0.2.5) ships build 18 from source commit `37aa221fc3aa`, with editor 2.41.1 and DOCX Engine 0.40.0. Apple accepted notarization `7ffe1646-b9b6-4d61-b2ee-a8da32a1cb35`. The public ZIP matched the notarized archive with SHA-256 `956af8dd44eaa2393bb42d85fe8ab0db68b55f6f9f54e7d76d2d1f5c71916b95`.
+
+The signed app saved the review example to the Proton Drive Finder folder, then saved to the same file after native PNG and JPEG insertion, a reply, and two review decisions. A Proton web download matched the saved bytes and the Drive entry retained its earlier versions. A simulated competing write preserved the incoming file and Save a Copy retained the pending decision. Word for Mac 16.115.3 saved a copy that reopened with both images, the reply, and the pending change.
+
+The [native qualification](https://github.com/superdoc/superdoc-local/actions/runs/50187699056) passed the WebKit, file, recovery, corpus, and dense review checks. The signed build 17 to 18 upgrade installed and relaunched using an isolated feed. The native scrollbar test verified the toolbar was anchored on a multipage file. Physical trackpad momentum and physical second-device Proton sync remain open.
