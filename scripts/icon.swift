@@ -1,8 +1,6 @@
 import AppKit
 import Foundation
 
-private let pine = NSColor(srgbRed: 0.16, green: 0.29, blue: 0.23, alpha: 1)
-
 private func drawButterfly() {
     // Simplify the SuperDoc mark to four wings and a body for small Dock sizes.
     let left = NSBezierPath()
@@ -54,62 +52,11 @@ func icon(pixels: Int) throws -> Data {
     NSGraphicsContext.current = context
     let scale = CGFloat(pixels) / 1024
     context.cgContext.scaleBy(x: scale, y: scale)
-    let tile = NSBezierPath(roundedRect: NSRect(x: 73, y: 73, width: 878, height: 878), xRadius: 204, yRadius: 204)
-    let tileLight = NSColor(srgbRed: 0.96, green: 0.93, blue: 0.87, alpha: 1)
-    let tileShade = NSColor(srgbRed: 0.81, green: 0.77, blue: 0.68, alpha: 1)
-    NSGradient(starting: tileShade, ending: tileLight)?.draw(in: tile, angle: 64)
-    NSColor(srgbRed: 0.68, green: 0.63, blue: 0.54, alpha: 0.52).setStroke()
-    tile.lineWidth = 3
-    tile.stroke()
-    let paper = NSBezierPath()
-    paper.move(to: NSPoint(x: 343, y: 256))
-    paper.line(to: NSPoint(x: 677, y: 256))
-    paper.curve(to: NSPoint(x: 708, y: 287), controlPoint1: NSPoint(x: 694, y: 256), controlPoint2: NSPoint(x: 708, y: 270))
-    paper.line(to: NSPoint(x: 708, y: 617))
-    paper.line(to: NSPoint(x: 567, y: 760))
-    paper.line(to: NSPoint(x: 343, y: 760))
-    paper.curve(to: NSPoint(x: 312, y: 729), controlPoint1: NSPoint(x: 326, y: 760), controlPoint2: NSPoint(x: 312, y: 746))
-    paper.line(to: NSPoint(x: 312, y: 287))
-    paper.curve(to: NSPoint(x: 343, y: 256), controlPoint1: NSPoint(x: 312, y: 270), controlPoint2: NSPoint(x: 326, y: 256))
-    paper.close()
-    NSGraphicsContext.saveGraphicsState()
-    let shadow = NSShadow()
-    shadow.shadowColor = NSColor(srgbRed: 0.19, green: 0.17, blue: 0.13, alpha: 0.25)
-    shadow.shadowOffset = NSSize(width: 0, height: -12 * scale)
-    shadow.shadowBlurRadius = 20 * scale
-    shadow.set()
-    NSColor(srgbRed: 1, green: 0.987, blue: 0.957, alpha: 1).setFill()
-    paper.fill()
-    NSGraphicsContext.restoreGraphicsState()
-    paper.lineWidth = 3
-    NSColor(srgbRed: 0.74, green: 0.71, blue: 0.65, alpha: 1).setStroke()
-    paper.stroke()
-    let fold = NSBezierPath()
-    fold.move(to: NSPoint(x: 567, y: 760))
-    fold.line(to: NSPoint(x: 708, y: 617))
-    fold.line(to: NSPoint(x: 584, y: 617))
-    fold.curve(to: NSPoint(x: 567, y: 635), controlPoint1: NSPoint(x: 575, y: 617), controlPoint2: NSPoint(x: 567, y: 625))
-    fold.close()
-    NSColor(srgbRed: 0.88, green: 0.85, blue: 0.78, alpha: 1).setFill()
-    fold.fill()
+    // Center the butterfly on a transparent canvas with padding for the Dock.
+    context.cgContext.translateBy(x: 512, y: 512)
+    context.cgContext.scaleBy(x: 2.12, y: 2.12)
+    context.cgContext.translateBy(x: -510, y: -522)
     drawButterfly()
-
-    // A separate pine seal keeps the local-file cue visible without covering the wings.
-    let seal = NSBezierPath(ovalIn: NSRect(x: 580, y: 216, width: 190, height: 190))
-    pine.setFill()
-    seal.fill()
-    seal.lineWidth = 14
-    tileLight.setStroke()
-    seal.stroke()
-    let mark = NSBezierPath()
-    mark.move(to: NSPoint(x: 629, y: 310))
-    mark.line(to: NSPoint(x: 661, y: 278))
-    mark.line(to: NSPoint(x: 722, y: 345))
-    mark.lineWidth = 19
-    mark.lineCapStyle = .round
-    mark.lineJoinStyle = .round
-    NSColor.white.setStroke()
-    mark.stroke()
     guard let data = bitmap.representation(using: .png, properties: [:]) else { throw CocoaError(.fileWriteUnknown) }
     return data
 }
