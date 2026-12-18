@@ -32,7 +32,7 @@ The complete four-fixture corpus passed on the subsequent run. The strengthened 
 
 Require Developer ID signing, hardened runtime, successful notarization/stapling and Gatekeeper verification on a fresh user account. Keep the existing bundle identifier. The included notarization script requires the verified release team and profile; there are no signing credentials in source.
 
-Qualify continuous VoiceOver spoken interaction, fresh-user and unaided first use independently before a production release. These remain unverified in this Mac developer preview. Signed updater upgrade/failure checks are described below. Desktop client/web sync checks have a narrower scope than physical second-device qualification; do not describe them as phone proof. Each phone editor requires its own physical-device qualification. The [signed and notarized 0.2.8 Mac preview](https://github.com/superdoc/superdoc-local/releases/tag/v0.2.8) enables periodic checks by default and honors any saved setting. Installation requires confirmation. Review the [update feed and checks](../updates/README.md) before distributing it.
+Qualify continuous VoiceOver spoken interaction, fresh-user and unaided first use independently before a production release. These remain unverified in this Mac developer preview. Signed updater upgrade/failure checks are described below. Desktop client/web sync checks have a narrower scope than physical second-device qualification; do not describe them as phone proof. Each phone editor requires its own physical-device qualification. The [signed and notarized 0.2.9 Mac preview](https://github.com/superdoc/superdoc-local/releases/tag/v0.2.9) enables periodic checks by default and honors any saved setting. Installation requires confirmation. Review the [update feed and checks](../updates/README.md) before distributing it.
 
 Repeat the Word desktop review/resave/reopen checks on the release candidate. Record Word/macOS versions and exact input/output hashes. A successful app reopen alone is not Word desktop verification.
 
@@ -195,3 +195,10 @@ The native recovery prompt shows **Unsaved edits found** and **Open Copy**. The 
 [Mac preview 0.2.8](https://github.com/superdoc/superdoc-local/releases/tag/v0.2.8) ships build 21 from source commit `5502c7a1a4a8`, with editor 2.41.1 and DOCX Engine 0.40.0. Apple accepted notarization `672ebbb6-503b-4c05-9d23-33c9e65031bb`. The ZIP SHA-256 is `d548634b97148c0370fcc58a062850d7461399ab1401fff590c12c6920816b4e`.
 
 The folded page, butterfly, and pine check are enlarged on a transparent canvas. The packaged icon matched the approved preview and includes all ten native sizes. The bundled editor and review example matched the 0.2.7 files byte for byte. The signed build 20 to 21 upgrade installed and relaunched from an isolated feed.
+
+
+## 0.2.9 Dock icon
+
+[Mac preview 0.2.9](https://github.com/superdoc/superdoc-local/releases/tag/v0.2.9) ships build 22 from source commit `40a8d8efe674`, with editor 2.41.1 and DOCX Engine 0.40.0. Apple accepted notarization `8a87e0c4-c474-45ed-a926-efc23c37d000`. The ZIP SHA-256 is `1b4bb25610c49cbf37509187e90fe1511d689ad4c27dd3dc51fe2ee5b0d12585`.
+
+The white rounded tile holds a larger SuperDoc butterfly and pine check. The signed icon matched the approved artwork at all ten native sizes. The bundled editor and review example matched 0.2.8 byte for byte. File and encrypted recovery tests passed. The signed build 21 to 22 upgrade installed and relaunched from an isolated feed with a payload identical to the notarized archive. An anonymous download matched that archive and passed Gatekeeper.
