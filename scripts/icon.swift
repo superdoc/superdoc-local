@@ -14,27 +14,31 @@ private func drawButterfly(in context: CGContext) {
     let lowerWing = NSBezierPath()
     lowerWing.move(to: NSPoint(x: 49, y: 51))
     lowerWing.curve(to: NSPoint(x: 22, y: 53), controlPoint1: NSPoint(x: 38, y: 54), controlPoint2: NSPoint(x: 29, y: 55))
-    lowerWing.curve(to: NSPoint(x: 17, y: 32), controlPoint1: NSPoint(x: 16, y: 49), controlPoint2: NSPoint(x: 12, y: 39))
-    lowerWing.curve(to: NSPoint(x: 30, y: 24), controlPoint1: NSPoint(x: 20, y: 27), controlPoint2: NSPoint(x: 24, y: 23))
-    lowerWing.curve(to: NSPoint(x: 49, y: 47), controlPoint1: NSPoint(x: 39, y: 25), controlPoint2: NSPoint(x: 46, y: 37))
+    lowerWing.curve(to: NSPoint(x: 17, y: 34), controlPoint1: NSPoint(x: 16, y: 49), controlPoint2: NSPoint(x: 13, y: 41))
+    lowerWing.curve(to: NSPoint(x: 30, y: 27), controlPoint1: NSPoint(x: 20, y: 29), controlPoint2: NSPoint(x: 24, y: 27))
+    lowerWing.curve(to: NSPoint(x: 49, y: 47), controlPoint1: NSPoint(x: 39, y: 28), controlPoint2: NSPoint(x: 46, y: 38))
     lowerWing.close()
 
-    let blue = NSGradient(starting: NSColor(srgbRed: 0.16, green: 0.58, blue: 0.94, alpha: 1),
-                          ending: NSColor(srgbRed: 0.10, green: 0.27, blue: 0.87, alpha: 1))
-    let violet = NSGradient(starting: NSColor(srgbRed: 0.55, green: 0.35, blue: 0.91, alpha: 1),
-                            ending: NSColor(srgbRed: 0.30, green: 0.24, blue: 0.76, alpha: 1))
+    let teal = NSGradient(starting: NSColor(srgbRed: 0.14, green: 0.67, blue: 0.75, alpha: 1),
+                          ending: NSColor(srgbRed: 0.12, green: 0.42, blue: 0.70, alpha: 1))
+    let purple = NSGradient(starting: NSColor(srgbRed: 0.62, green: 0.36, blue: 0.64, alpha: 1),
+                            ending: NSColor(srgbRed: 0.40, green: 0.30, blue: 0.68, alpha: 1))
+    let blue = NSGradient(starting: NSColor(srgbRed: 0.22, green: 0.51, blue: 0.76, alpha: 1),
+                          ending: NSColor(srgbRed: 0.12, green: 0.35, blue: 0.65, alpha: 1))
+    let violet = NSGradient(starting: NSColor(srgbRed: 0.49, green: 0.36, blue: 0.72, alpha: 1),
+                            ending: NSColor(srgbRed: 0.37, green: 0.26, blue: 0.62, alpha: 1))
     for mirror in [false, true] {
         context.saveGState()
         if mirror {
             context.translateBy(x: 100, y: 0)
             context.scaleBy(x: -1, y: 1)
         }
-        violet?.draw(in: lowerWing, angle: 48)
-        blue?.draw(in: upperWing, angle: -48)
+        (mirror ? violet : blue)?.draw(in: lowerWing, angle: 48)
+        (mirror ? purple : teal)?.draw(in: upperWing, angle: -48)
         context.restoreGState()
     }
 
-    let ink = NSColor(srgbRed: 0.046, green: 0.067, blue: 0.15, alpha: 1)
+    let ink = NSColor(srgbRed: 0.09, green: 0.20, blue: 0.36, alpha: 1)
     let body = NSBezierPath()
     body.move(to: NSPoint(x: 46, y: 60))
     body.curve(to: NSPoint(x: 50, y: 30), controlPoint1: NSPoint(x: 44, y: 50), controlPoint2: NSPoint(x: 46, y: 37))
@@ -77,7 +81,7 @@ func icon(pixels: Int) throws -> Data {
     NSGraphicsContext.saveGraphicsState()
     context.cgContext.translateBy(x: 514, y: 548)
     context.cgContext.rotate(by: -.pi / 24)
-    context.cgContext.scaleBy(x: 7.5, y: 7.5)
+    context.cgContext.scaleBy(x: 6.65, y: 7.5)
     context.cgContext.translateBy(x: -50, y: -56)
     drawButterfly(in: context.cgContext)
     NSGraphicsContext.restoreGraphicsState()
