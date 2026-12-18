@@ -521,13 +521,13 @@ final class Workspace: NSObject, ObservableObject, NSApplicationDelegate, NSWind
             return
         }
         let alert = NSAlert()
-        alert.messageText = "Recover unsaved edits"
-        alert.informativeText = "Choose a recovery copy. Save a Copy after opening it to keep your work. Edits after the checkpoint may be missing."
+        alert.messageText = "Unsaved edits found"
+        alert.informativeText = "Open a copy to review your edits, then choose Save a Copy to keep it as a Word file. Your most recent edits may be missing."
         let choices = NSPopUpButton(frame: NSRect(x: 0, y: 0, width: 360, height: 26))
         choices.setAccessibilityLabel("Recovery copy")
         choices.addItems(withTitles: documents.map { $0.name + " · " + $0.date.formatted() })
         alert.accessoryView = choices
-        alert.addButton(withTitle: "Recover")
+        alert.addButton(withTitle: "Open Copy")
         alert.addButton(withTitle: "Cancel")
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         let document = documents[choices.indexOfSelectedItem]

@@ -38,7 +38,7 @@ If another application or device changes the original, the editor can refuse the
 
 The app edits your selected file on your device without a SuperDoc account. It bundles its editor assets and blocks remote editor requests. Each drive client handles its own sync and storage. The saved DOCX retains comments and tracked-change author information.
 
-Save explicitly with **⌘S** as you work. Encrypted recovery is enabled by default. After a crash, choose a recovery copy and save it using Save a Copy. Edits after the latest completed checkpoint may be missing. Use File → Recover Edits to check manually. The app menu includes recovery and update controls. **Save a Copy** preserves a separate file and keeps the original document open.
+Save explicitly with **⌘S** as you work. Encrypted recovery is enabled by default. If you see **Unsaved edits found**, choose **Open Copy** to review your edits, then use **Save a Copy** to keep it as a Word file. Your most recent edits may be missing. Use File → Recover Edits to check manually. The app menu includes recovery and update controls. **Save a Copy** preserves a separate file and keeps the original document open.
 
 ## Build on it
 
