@@ -43,7 +43,7 @@ private func drawButterfly() {
     NSBezierPath(ovalIn: NSRect(x: 505, y: 513, width: 24, height: 24)).fill()
 }
 
-// Draw the source mark at each native icon size so small sizes stay sharp.
+// Draw the artwork at each native icon size so small sizes stay sharp.
 func icon(pixels: Int) throws -> Data {
     guard let bitmap = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: pixels, pixelsHigh: pixels,
         bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
@@ -54,13 +54,12 @@ func icon(pixels: Int) throws -> Data {
     NSGraphicsContext.current = context
     let scale = CGFloat(pixels) / 1024
     context.cgContext.scaleBy(x: scale, y: scale)
-    let tile = NSBezierPath(roundedRect: NSRect(x: 73, y: 73, width: 878, height: 878), xRadius: 204, yRadius: 204)
-    let tileLight = NSColor(srgbRed: 0.96, green: 0.93, blue: 0.87, alpha: 1)
-    let tileShade = NSColor(srgbRed: 0.81, green: 0.77, blue: 0.68, alpha: 1)
-    NSGradient(starting: tileShade, ending: tileLight)?.draw(in: tile, angle: 64)
-    NSColor(srgbRed: 0.68, green: 0.63, blue: 0.54, alpha: 0.52).setStroke()
-    tile.lineWidth = 3
-    tile.stroke()
+    // Center the document, butterfly and seal on a transparent canvas.
+    let artworkScale: CGFloat = 1.5
+    context.cgContext.translateBy(x: 512, y: 512)
+    context.cgContext.scaleBy(x: artworkScale, y: artworkScale)
+    context.cgContext.translateBy(x: -541, y: -488)
+
     let paper = NSBezierPath()
     paper.move(to: NSPoint(x: 343, y: 256))
     paper.line(to: NSPoint(x: 677, y: 256))
@@ -75,8 +74,8 @@ func icon(pixels: Int) throws -> Data {
     NSGraphicsContext.saveGraphicsState()
     let shadow = NSShadow()
     shadow.shadowColor = NSColor(srgbRed: 0.19, green: 0.17, blue: 0.13, alpha: 0.25)
-    shadow.shadowOffset = NSSize(width: 0, height: -12 * scale)
-    shadow.shadowBlurRadius = 20 * scale
+    shadow.shadowOffset = NSSize(width: 0, height: -12 * scale * artworkScale)
+    shadow.shadowBlurRadius = 20 * scale * artworkScale
     shadow.set()
     NSColor(srgbRed: 1, green: 0.987, blue: 0.957, alpha: 1).setFill()
     paper.fill()
@@ -99,7 +98,7 @@ func icon(pixels: Int) throws -> Data {
     pine.setFill()
     seal.fill()
     seal.lineWidth = 14
-    tileLight.setStroke()
+    NSColor(srgbRed: 0.96, green: 0.93, blue: 0.87, alpha: 1).setStroke()
     seal.stroke()
     let mark = NSBezierPath()
     mark.move(to: NSPoint(x: 629, y: 310))
