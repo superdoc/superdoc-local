@@ -61,17 +61,15 @@ func icon(pixels: Int) throws -> Data {
     white.setFill()
     tile.fill()
 
-    // Give the butterfly the main area and leave room for the check below it.
+    // Center the butterfly above the small status badge.
     NSGraphicsContext.saveGraphicsState()
-    context.cgContext.translateBy(x: 482, y: 565)
+    context.cgContext.translateBy(x: 514, y: 548)
     context.cgContext.scaleBy(x: 1.74, y: 1.74)
     context.cgContext.translateBy(x: -510, y: -522)
     drawButterfly()
     NSGraphicsContext.restoreGraphicsState()
 
-    context.cgContext.translateBy(x: 512, y: 512)
-    context.cgContext.scaleBy(x: 1.5, y: 1.5)
-    context.cgContext.translateBy(x: -541, y: -488)
+    context.cgContext.translateBy(x: 64, y: -11)
 
     // A separate pine seal keeps the local-file cue visible without covering the wings.
     let seal = NSBezierPath(ovalIn: NSRect(x: 580, y: 216, width: 190, height: 190))
@@ -84,7 +82,7 @@ func icon(pixels: Int) throws -> Data {
     mark.move(to: NSPoint(x: 629, y: 310))
     mark.line(to: NSPoint(x: 661, y: 278))
     mark.line(to: NSPoint(x: 722, y: 345))
-    mark.lineWidth = 19
+    mark.lineWidth = 23
     mark.lineCapStyle = .round
     mark.lineJoinStyle = .round
     NSColor.white.setStroke()
