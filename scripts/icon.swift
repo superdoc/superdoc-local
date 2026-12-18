@@ -54,7 +54,13 @@ func icon(pixels: Int) throws -> Data {
     NSGraphicsContext.current = context
     let scale = CGFloat(pixels) / 1024
     context.cgContext.scaleBy(x: scale, y: scale)
-    // Center the document, butterfly and seal on a transparent canvas.
+    // Match the Monarch tile's inset and corner radius at the 1024-point size.
+    let tile = NSBezierPath(roundedRect: NSRect(x: 64, y: 64, width: 896, height: 896),
+        xRadius: 198, yRadius: 198)
+    NSGradient(starting: NSColor(srgbRed: 0.90, green: 0.91, blue: 0.93, alpha: 1),
+        ending: NSColor(srgbRed: 0.985, green: 0.985, blue: 0.99, alpha: 1))?.draw(in: tile, angle: 90)
+
+    // Keep the larger document, butterfly and seal centered inside the tile.
     let artworkScale: CGFloat = 1.5
     context.cgContext.translateBy(x: 512, y: 512)
     context.cgContext.scaleBy(x: artworkScale, y: artworkScale)
