@@ -3,6 +3,14 @@
     <channel>
         <title>SuperDoc Local</title>
         <item>
+            <title>0.2.8</title>
+            <pubDate>Thu, 17 Dec 2026 17:50:37 -0800</pubDate>
+            <sparkle:version>21</sparkle:version>
+            <sparkle:shortVersionString>0.2.8</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://github.com/superdoc/superdoc-local/releases/download/v0.2.8/SuperDoc-Local-mac.zip" length="12474492" type="application/octet-stream" sparkle:edSignature="eLPe5iH1m1SxIq+Q3IJVZluAvi1IHmpW+NI21cbUt0yClLt+xPGG2zhWTnduoCeKcQxjSsC6QIWbVF0WrxiSCg=="/>
+        </item>
+        <item>
             <title>0.2.7</title>
             <pubDate>Thu, 17 Dec 2026 17:33:22 -0800</pubDate>
             <sparkle:version>20</sparkle:version>
