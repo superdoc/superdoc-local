@@ -40,13 +40,13 @@ private func drawButterfly(in context: CGContext) {
 
     let ink = NSColor(srgbRed: 0.09, green: 0.20, blue: 0.36, alpha: 1)
     let body = NSBezierPath()
-    body.move(to: NSPoint(x: 46, y: 60))
-    body.curve(to: NSPoint(x: 50, y: 30), controlPoint1: NSPoint(x: 44, y: 50), controlPoint2: NSPoint(x: 46, y: 37))
-    body.curve(to: NSPoint(x: 54, y: 60), controlPoint1: NSPoint(x: 54, y: 37), controlPoint2: NSPoint(x: 56, y: 50))
+    body.move(to: NSPoint(x: 47.2, y: 60))
+    body.curve(to: NSPoint(x: 50, y: 30), controlPoint1: NSPoint(x: 45.6, y: 50), controlPoint2: NSPoint(x: 47, y: 37))
+    body.curve(to: NSPoint(x: 52.8, y: 60), controlPoint1: NSPoint(x: 53, y: 37), controlPoint2: NSPoint(x: 54.4, y: 50))
     body.close()
     ink.setFill()
     body.fill()
-    NSBezierPath(ovalIn: NSRect(x: 45.4, y: 58, width: 9.2, height: 9.2)).fill()
+    NSBezierPath(ovalIn: NSRect(x: 46, y: 59, width: 8, height: 8)).fill()
 
     let antennae = NSBezierPath()
     antennae.move(to: NSPoint(x: 48, y: 65))
@@ -81,12 +81,14 @@ func icon(pixels: Int) throws -> Data {
     NSGraphicsContext.saveGraphicsState()
     context.cgContext.translateBy(x: 514, y: 548)
     context.cgContext.rotate(by: -.pi / 24)
-    context.cgContext.scaleBy(x: 6.65, y: 7.5)
+    context.cgContext.scaleBy(x: 7.15, y: 8.05)
     context.cgContext.translateBy(x: -50, y: -56)
     drawButterfly(in: context.cgContext)
     NSGraphicsContext.restoreGraphicsState()
 
-    context.cgContext.translateBy(x: 64, y: -11)
+    context.cgContext.translateBy(x: 758, y: 287)
+    context.cgContext.scaleBy(x: 1.12, y: 1.12)
+    context.cgContext.translateBy(x: -675, y: -311)
 
     // A separate pine seal keeps the local-file cue visible without covering the wings.
     let seal = NSBezierPath(ovalIn: NSRect(x: 580, y: 216, width: 190, height: 190))
