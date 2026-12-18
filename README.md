@@ -4,7 +4,7 @@ Open, review, and save Word documents on your Mac. Use a file selected in Finder
 
 ## Download the Mac preview
 
-[Download SuperDoc Local for Mac](https://github.com/superdoc/superdoc-local/releases/download/v0.2.4/SuperDoc-Local-mac.zip). Unzip the download and move **SuperDoc Local** into Applications. The app is signed and notarized and requires macOS 15 or newer. Start with the review example or a copy of your file. [Release notes and checksums](https://github.com/superdoc/superdoc-local/releases/tag/v0.2.4).
+[Download SuperDoc Local for Mac](https://github.com/superdoc/superdoc-local/releases/download/v0.2.5/SuperDoc-Local-mac.zip). Unzip the download and move **SuperDoc Local** into Applications. The app is signed and notarized and requires macOS 15 or newer. Start with the review example or a copy of your file. [Release notes and checksums](https://github.com/superdoc/superdoc-local/releases/tag/v0.2.5).
 
 ## Build and run
 
@@ -27,7 +27,7 @@ The Appearance menu offers System, Light and Dark with Warm Neutral or Pine. The
 
 ## Try the review workflow
 
-1. Open the review example and use **Save a Copy** to create your own editable copy. You can also open a DOCX from Finder with **Open With**.
+1. Open the review example and use **Save Example…** to choose where to save it. Use **⌘S** to update that file afterward. You can also open a DOCX from Finder with **Open With**.
 2. Reply to the comment about the south path. Accept the proposed start time, reject the proposed closing time, and leave the change to the number of maps pending.
 3. Press **⌘S**, close the document window, and open the saved DOCX in Word.
 
