@@ -15,7 +15,7 @@
   "dependencies": {
     "@tanstack/virtual-core": "3.22.1",
     "fflate": "0.8.2",
-    "superdoc": "2.43.2"
+    "superdoc": "2.44.0"
   },
   "devDependencies": {
     "esbuild": "0.27.7"
