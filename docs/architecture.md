@@ -19,6 +19,8 @@ Review uses an application-owned panel with `ui.comments: false`. Public v2 comm
 
 Both native and WebKit chrome read the shared palette in `Editor/palettes.json`. The workspace stores appearance and accent preferences in UserDefaults. The narrow appearance bridge updates existing WebViews, including a pending document, without recreating the editor. The DOCX page keeps its own colors.
 
+The workspace stores the reviewer name in UserDefaults and passes it to each WebView before the document opens. Without a name, the editor sends `reviewerName` before it posts a comment or enters suggesting mode, and waits for the native sheet. The host always answers through `setReviewer`, with an empty name after Cancel, so a waiting post is refused and keeps its draft.
+
 Unposted review drafts remain in memory, keyed by thread within a document instance. A `reviewDraft` boolean bridge message tells the native host to confirm before quit, document replacement or updater installation. `showReview()` and `discardReviewDrafts()` are narrow lifecycle actions; draft text never crosses that bridge or enters the recovery store. Saving a DOCX does not post a draft. Posted replies use the normal comment revision, export and recovery path.
 
 If WebKit terminates, its unposted drafts are unavailable. The native host clears that draft-presence flag instead of requiring a call into the closed editor. It detaches the completed checkpoint from the failed session so opening another document cannot delete unrecovered work. Recover Edits opens retained checkpoints separately. The native workspace is in `Apple/Workspace.swift`; `Apple/main.swift` only launches it.

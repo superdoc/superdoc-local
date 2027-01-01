@@ -10,7 +10,7 @@ const succeeded = result => result === true || result?.success === true || resul
 const reviewDate = value => value && !Number.isNaN(new Date(value).getTime())
   ? new Date(value).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '';
 
-export function mountReview(ui, layoutChanged, draftChanged = () => {}) {
+export function mountReview(ui, layoutChanged, draftChanged = () => {}, identifyReviewer = null) {
   const $ = selector => document.querySelector(selector);
   const toggle = $('#review-toggle'), panel = $('#review'), list = $('#review-list');
   const status = $('#review-status'), done = $('#review-done'), composer = $('#reply-text');
@@ -359,7 +359,10 @@ export function mountReview(ui, layoutChanged, draftChanged = () => {}) {
   listen(form, 'submit', async event => {
     event.preventDefault(); if (pending || !composer.value.trim()) return;
     const text = composer.value, draftKey = composerKey, captured = capture;
-    const ok = await mutate(() => captured ? ui.comments.createFromCapture(captured, { text }) : ui.comments.reply(draftKey, { text }), captured ? 'Comment added.' : 'Reply added.', () => {
+    const ok = await mutate(async () => {
+      if (identifyReviewer && !await identifyReviewer()) return { success: false, reason: 'Add your reviewer name to post this. Your text is still here.' };
+      return captured ? ui.comments.createFromCapture(captured, { text }) : ui.comments.reply(draftKey, { text });
+    }, captured ? 'Comment added.' : 'Reply added.', () => {
       drafts.delete(draftKey); composer.value = ''; capture = null; publishDrafts();
     });
     if (ok && !disposed) composer.focus({ preventScroll: true });

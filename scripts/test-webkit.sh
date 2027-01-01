@@ -37,8 +37,8 @@ if [[ "${SUPERDOC_LOCAL_WORKSPACE_PROOF:-1}" == "1" && "${SUPERDOC_LOCAL_STRESS:
         Apple/EditorWebView.swift Apple/Appearance.swift Apple/AboutView.swift Apple/WorkspaceView.swift Apple/Workspace.swift Test/WorkspaceProof.swift \
         -F build/vendor/sparkle -framework Sparkle -Xlinker -rpath -Xlinker @executable_path/../Frameworks \
         -o "$workspace_app/Contents/MacOS/WorkspaceProof"
-    "$workspace_app/Contents/MacOS/WorkspaceProof" "$root/workspace-recovered.docx"
-    python3 - "$root/workspace-recovered.docx" <<'PYCHECK'
+    "$workspace_app/Contents/MacOS/WorkspaceProof" "$root/workspace-recovered.docx" "$root/workspace-reviewer.docx"
+    python3 - "$root/workspace-recovered.docx" "$root/workspace-reviewer.docx" <<'PYCHECK'
 import sys, zipfile
 from xml.etree import ElementTree as ET
 with zipfile.ZipFile(sys.argv[1]) as doc:
@@ -47,5 +47,15 @@ with zipfile.ZipFile(sys.argv[1]) as doc:
 assert 'Comment-only edit proof.' in text
 assert 'Unposted crash proof draft' not in text
 print('PASS: recovered DOCX includes the posted reply, with no unposted draft.')
+w = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
+with zipfile.ZipFile(sys.argv[2]) as doc:
+    authors = {''.join(node.itertext()): node.get(w + 'author')
+        for name, tag in (('word/comments.xml', 'comment'), ('word/document.xml', 'ins'))
+        for node in ET.fromstring(doc.read(name)).iter(w + tag)}
+    unnamed = [name for name in doc.namelist() if b'Local reviewer' in doc.read(name)]
+expected = {'First named reply': 'Avery Quinn', 'Named suggestion': 'Avery Quinn', 'Second named reply': 'Robin Vale'}
+assert {text: authors.get(text) for text in expected} == expected, authors
+assert not unnamed, unnamed
+print('PASS: exported comments and tracked changes carry the chosen reviewer names.')
 PYCHECK
 fi

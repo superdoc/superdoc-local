@@ -15,7 +15,8 @@ with ZipFile(sys.argv[1]) as doc:
     assert "1:00 pm" not in visible + deleted, "Rejected insertion survived"
     assert "two" in deleted and "five" in visible, "Pending map-count change lost"
     comments = ET.fromstring(doc.read("word/comments.xml"))
-    assert "Confirmed at the north gate." in "".join(t.text or "" for t in comments.iter(w + "t"))
+    replies = [c for c in comments if "Confirmed at the north gate." in "".join(t.text or "" for t in c.iter(w + "t"))]
+    assert [c.get(w + "author") for c in replies] == ["Synthetic reviewer"], "Reply missing or saved without the reviewer name"
     assert any(p.tag == w + "tbl" for p in body.iter()), "Table lost"
     assert any("FIELDWORK COLLECTIVE" in doc.read(name).decode() for name in doc.namelist() if name.startswith("word/header"))
     assert sum(1 for _ in body.iter(w + "ins")) > 0, "No pending insertion survived"

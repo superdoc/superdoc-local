@@ -27,6 +27,73 @@ final class WorkspaceProof: NSObject, NSApplicationDelegate {
         guard condition() else { throw ProofError("Native workspace did not reach the expected state.") }
     }
 
+    private func reviewState(_ workspace: Workspace) async throws -> [String: String] {
+        try await workspace.editor.view.callAsyncJavaScript("return localProof.reviewState();", arguments: [:], contentWorld: .page) as? [String: String] ?? [:]
+    }
+
+    private func waitForState(_ workspace: Workspace, _ key: String, _ expected: String) async throws {
+        for _ in 0..<100 {
+            if try await reviewState(workspace)[key] == expected { return }
+            try await Task.sleep(for: .milliseconds(80))
+        }
+        throw ProofError("Expected review \(key) “\(expected)”, found \(try await reviewState(workspace)).")
+    }
+
+    private func answerReviewerName(_ window: NSWindow, _ button: String, typing name: String? = nil) async throws -> String {
+        try await wait({ window.attachedSheet != nil }, for: 10)
+        func descendants(_ view: NSView) -> [NSView] { view.subviews.flatMap { [$0] + descendants($0) } }
+        let views = window.attachedSheet?.contentView.map(descendants) ?? []
+        guard let field = views.compactMap({ $0 as? NSTextField }).first(where: \.isEditable),
+              let action = views.compactMap({ $0 as? NSButton }).first(where: { $0.title == button }) else {
+            throw ProofError("The reviewer name sheet is missing its field or \(button) button.")
+        }
+        let suggested = field.stringValue
+        if let name { field.stringValue = name }
+        action.performClick(nil)
+        try await wait({ window.attachedSheet == nil }, for: 10)
+        return suggested
+    }
+
+    private func checkReviewerName(_ workspace: Workspace, _ window: NSWindow) async throws {
+        func run(_ script: String) async throws {
+            _ = try await workspace.editor.view.callAsyncJavaScript(script, arguments: [:], contentWorld: .page)
+        }
+        try await run("await localProof.resolveFirstThread();")
+        try await run("await localProof.submitReply('First named reply');")
+        let suggested = try await answerReviewerName(window, "Cancel")
+        try await waitForState(workspace, "status", "Add your reviewer name to post this. Your text is still here.")
+        guard suggested == NSFullUserName(), UserDefaults.standard.string(forKey: "reviewerName") == nil,
+              try await reviewState(workspace)["draft"] == "First named reply" else {
+            throw ProofError("Cancelling the reviewer name must keep the draft and save no name.")
+        }
+        try await run("localProof.suggest();")
+        _ = try await answerReviewerName(window, "Cancel")
+        try await waitForState(workspace, "mode", "editing")
+        try await run("localProof.suggest();")
+        _ = try await answerReviewerName(window, "Save Name", typing: "  Avery Quinn ")
+        try await waitForState(workspace, "mode", "suggesting")
+        guard UserDefaults.standard.string(forKey: "reviewerName") == "Avery Quinn" else {
+            throw ProofError("The reviewer name was not saved.")
+        }
+        try await run("await localProof.insertSuggestion('Named suggestion');")
+        try await run("await localProof.submitReply('First named reply');")
+        try await waitForState(workspace, "status", "Reply added.")
+        guard let item = NSApp.mainMenu?.items.first?.submenu?.item(withTitle: "Reviewer Name…"),
+              let action = item.action, NSApp.sendAction(action, to: item.target, from: item) else {
+            throw ProofError("Missing Reviewer Name action.")
+        }
+        guard try await answerReviewerName(window, "Save Name", typing: "Robin Vale") == "Avery Quinn" else {
+            throw ProofError("The reviewer name sheet must show the saved name.")
+        }
+        try await waitForState(workspace, "reviewer", "Robin Vale")
+        try await run("await localProof.submitReply('Second named reply');")
+        try await waitForState(workspace, "draft", "")
+        try await waitForState(workspace, "status", "Reply added.")
+        let snapshot = try await workspace.editor.snapshot()
+        try snapshot.bytes.write(to: URL(fileURLWithPath: CommandLine.arguments[2]))
+        FileHandle.standardOutput.write(Data("PASS: the first comment or suggestion asks for a reviewer name, cancelling keeps the draft, and a new name applies to the open document.\n".utf8))
+    }
+
     private func run(_ notification: Notification) async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let service = "dev.superdoc.local.workspace-proof." + UUID().uuidString
@@ -35,6 +102,7 @@ final class WorkspaceProof: NSObject, NSApplicationDelegate {
             SecItemDelete([kSecClass as String: kSecClassGenericPassword,
                 kSecAttrService as String: service] as CFDictionary)
         }
+        UserDefaults.standard.removeObject(forKey: "reviewerName")
         let store = try RecoveryStore(directory: root, keyService: service)
         let workspace = Workspace(recoveryStore: store)
         self.workspace = workspace
@@ -174,6 +242,7 @@ final class WorkspaceProof: NSObject, NSApplicationDelegate {
         }
         let output = URL(fileURLWithPath: CommandLine.arguments[1])
         try retained[0].bytes.write(to: output)
+        try await checkReviewerName(workspace, documentWindow)
         FileHandle.standardOutput.write(Data("PASS: native termination during Save rejects late messages, clears unavailable drafts, retains the checkpoint through replacement and preserves the saved source.\n".utf8))
     }
 }

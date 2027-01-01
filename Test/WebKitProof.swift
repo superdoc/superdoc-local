@@ -164,6 +164,7 @@ final class Proof: NSObject, NSApplicationDelegate {
         failure = nil
         let host = EditorWebView()
         self.host = host
+        host.applyReviewer("Synthetic reviewer")
         host.onMessage = { [weak self] type, message in
             if type == "ready" { self?.opened = true }
             if type == "error" { self?.failure = message["message"] as? String ?? "Editor error" }

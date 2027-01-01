@@ -18,6 +18,7 @@ final class EditorWebView: NSObject, WKNavigationDelegate, WKUIDelegate, WKScrip
     private var snapshotTask: Task<ExportedDocument, Error>?
     private var appearance = "system"
     private var accent = "neutral"
+    private var reviewer = ""
     private var editorBooted = false
 
     override init() {
@@ -68,6 +69,17 @@ final class EditorWebView: NSObject, WKNavigationDelegate, WKUIDelegate, WKScrip
     private func sendAppearance() async throws {
         _ = try await view.callAsyncJavaScript("localEditor.applyAppearance(appearance, accent);",
             arguments: ["appearance": appearance, "accent": accent], contentWorld: .page)
+    }
+
+    func applyReviewer(_ name: String) {
+        reviewer = name
+        guard editorBooted else { return }
+        Task { try? await sendReviewer() }
+    }
+
+    private func sendReviewer() async throws {
+        _ = try await view.callAsyncJavaScript("await localEditor.setReviewer(name);",
+            arguments: ["name": reviewer], contentWorld: .page)
     }
 
     // Crafted from a fixed list, so it cannot include document metadata.
@@ -171,6 +183,7 @@ final class EditorWebView: NSObject, WKNavigationDelegate, WKUIDelegate, WKScrip
                 do {
                     editorBooted = true
                     try await sendAppearance()
+                    try await sendReviewer()
                     _ = try await view.callAsyncJavaScript("localEditor.open(base64, name);",
                         arguments: ["base64": document.data.base64EncodedString(), "name": document.url.lastPathComponent],
                         contentWorld: .page)

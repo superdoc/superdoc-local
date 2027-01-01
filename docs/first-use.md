@@ -10,6 +10,8 @@ Open a Word document, review it offline, and save it back to the same file.
 4. Press **⌘S**. **Saved** confirms the file was written and read back.
 5. Open the saved DOCX in Word to continue working there.
 
+Your first comment, reply or switch to Suggesting asks for your reviewer name. Word shows it next to your comments and changes. Choose **SuperDoc Local → Reviewer Name…** to change it. Comments and changes you already added keep the earlier name.
+
 Comments and Changes live in the same custom panel. Selecting marked text opens its corresponding item. Selecting a panel item shows its passage without closing Review. Comments include their replies; post a reply before saving it into the Word file. Select text, then use Add Comment in Review or in the context menu to start a new thread.
 
 Review scrolls vertically through the full list. Its header and reply composer stay outside the scrolling queue. Long lists render a small window of cards while keeping keyboard access to every item. Closing Review preserves your unfinished reply. Unposted drafts are held in memory only; quit and file switching ask before discarding them.

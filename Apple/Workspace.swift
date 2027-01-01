@@ -7,7 +7,7 @@ import WebKit
 private let wordType = UTType(filenameExtension: "docx")!
 
 @MainActor
-final class Workspace: NSObject, ObservableObject, NSApplicationDelegate, NSWindowDelegate {
+final class Workspace: NSObject, ObservableObject, NSApplicationDelegate, NSWindowDelegate, NSTextFieldDelegate {
     @Published var editor = EditorWebView()
     @Published private(set) var pendingEditor: EditorWebView?
     @Published private(set) var opening = false
@@ -22,6 +22,8 @@ final class Workspace: NSObject, ObservableObject, NSApplicationDelegate, NSWind
     @Published var name = ""
     @Published private(set) var accent = LocalAccent(rawValue: UserDefaults.standard.string(forKey: "editorAccent") ?? "") ?? .neutral
     private var appearance = LocalAppearance(rawValue: UserDefaults.standard.string(forKey: "editorAppearance") ?? "") ?? .system
+    private var reviewerName = UserDefaults.standard.string(forKey: "reviewerName") ?? ""
+    private weak var saveReviewerName: NSButton?
     @Published var status = "" {
         didSet {
             if status != oldValue, status == "Saved" || status.hasPrefix("Copy saved") || status.hasPrefix("Recovered edits") {
@@ -245,6 +247,7 @@ final class Workspace: NSObject, ObservableObject, NSApplicationDelegate, NSWind
                     return self.ready && !self.busy && self.editor === next
                 }
                 next.applyAppearance(appearance.rawValue, accent: accent.rawValue)
+                next.applyReviewer(reviewerName)
                 pendingEditor = next
                 next.onMessage = { [weak self, weak next] type, message in
                     guard let self, let next, self.pendingEditor === next else { return }
@@ -395,6 +398,8 @@ final class Workspace: NSObject, ObservableObject, NSApplicationDelegate, NSWind
             status = "On this device"
         case "reviewDraft":
             reviewDraftPresent = message["present"] as? Bool == true
+        case "reviewerName":
+            chooseReviewerName()
         case "dirty":
             isDirty(message["dirty"] as? Bool == true || recoveredNeedsSave)
             if !dirty { clearCheckpoint() }
@@ -582,6 +587,8 @@ final class Workspace: NSObject, ObservableObject, NSApplicationDelegate, NSWind
         let appMenu = root.items[0].submenu!
         appMenu.addItem(withTitle: "About SuperDoc Local", action: #selector(showAbout), keyEquivalent: "").target = self
         appMenu.addItem(.separator())
+        appMenu.addItem(withTitle: "Reviewer Name…", action: #selector(chooseReviewerName), keyEquivalent: "").target = self
+        appMenu.addItem(.separator())
         appMenu.addItem(withTitle: "Check for Updates…", action: #selector(UpdateController.check), keyEquivalent: "").target = updates
         let automatic = appMenu.addItem(withTitle: "Check for Updates Automatically", action: #selector(UpdateController.toggleAutomatic(_:)), keyEquivalent: "")
         automatic.target = updates
@@ -684,6 +691,54 @@ final class Workspace: NSObject, ObservableObject, NSApplicationDelegate, NSWind
         UserDefaults.standard.set(value, forKey: "editorAccent")
         item.menu?.items.forEach { $0.state = $0 === item ? .on : .off }
         applyEditorAppearance()
+    }
+
+    // The editor waits for an answer before it posts a first comment or starts
+    // suggesting, so every path here ends by sending it the current name.
+    @objc private func chooseReviewerName() {
+        guard saveReviewerName == nil else { return }
+        guard let window, window.attachedSheet == nil else {
+            applyReviewerName()
+            return
+        }
+        let alert = NSAlert()
+        alert.messageText = "Your reviewer name"
+        alert.informativeText = "This name is saved in the Word file with the comments and tracked changes you add. Ones you already added keep their name."
+        let field = NSTextField(string: reviewerName.isEmpty ? NSFullUserName() : reviewerName)
+        field.frame = NSRect(x: 0, y: 0, width: 260, height: 24)
+        field.placeholderString = "Name"
+        field.setAccessibilityLabel("Reviewer name")
+        field.delegate = self
+        alert.accessoryView = field
+        let save = alert.addButton(withTitle: "Save Name")
+        alert.addButton(withTitle: "Cancel").keyEquivalent = "\u{1b}"
+        alert.window.initialFirstResponder = field
+        save.isEnabled = !Self.trimmed(field.stringValue).isEmpty
+        saveReviewerName = save
+        alert.beginSheetModal(for: window) { [weak self] response in
+            guard let self else { return }
+            self.saveReviewerName = nil
+            let name = Self.trimmed(field.stringValue)
+            if response == .alertFirstButtonReturn, !name.isEmpty {
+                self.reviewerName = name
+                UserDefaults.standard.set(name, forKey: "reviewerName")
+            }
+            self.applyReviewerName()
+        }
+    }
+
+    func controlTextDidChange(_ notification: Notification) {
+        guard let field = notification.object as? NSTextField else { return }
+        saveReviewerName?.isEnabled = !Self.trimmed(field.stringValue).isEmpty
+    }
+
+    private static func trimmed(_ name: String) -> String {
+        name.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private func applyReviewerName() {
+        editor.applyReviewer(reviewerName)
+        pendingEditor?.applyReviewer(reviewerName)
     }
 
     private func applyEditorAppearance() {

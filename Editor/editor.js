@@ -60,6 +60,43 @@ let removeCommentObserver;
 let commentFingerprint = null;
 let commentRevision = 0;
 let cleanCommentRevision = 0;
+let reviewerName = '';
+let reviewerRequest = null;
+
+const reviewerUser = () => ({ name: reviewerName || 'Local reviewer' });
+
+// The native host owns the saved name. It answers every request through
+// setReviewer, with an empty name when the user cancels.
+function askReviewer() {
+  if (!reviewerRequest) {
+    reviewerRequest = Promise.withResolvers();
+    send({ type: 'reviewerName' });
+  }
+  return reviewerRequest.promise;
+}
+
+// A new name reaches the engine asynchronously. setUser queues behind any
+// switch in progress, so work that follows is saved under the current name.
+async function identifyReviewer() {
+  if (!reviewerName && !await askReviewer()) return false;
+  await editor.setUser(reviewerUser());
+  return true;
+}
+
+// Suggesting mode writes the author into each change, so name the author first.
+function requireReviewerForSuggesting() {
+  let previousMode = 'editing';
+  editor.on('document-mode-change', async ({ documentMode }) => {
+    if (documentMode !== 'suggesting' || reviewerName) {
+      previousMode = documentMode;
+      return;
+    }
+    // Let the other listeners see this change before reverting it.
+    await Promise.resolve();
+    editor.setDocumentMode(previousMode);
+    if (await identifyReviewer().catch(() => false)) editor.setDocumentMode('suggesting');
+  });
+}
 
 function effectiveDirty() {
   return documentHandle.getSnapshot().dirty || commentRevision !== cleanCommentRevision;
@@ -205,6 +242,16 @@ globalThis.localEditor = {
     accent = highlight === 'pine' ? 'pine' : 'neutral';
     applyPalette();
   },
+  async setReviewer(name) {
+    try {
+      reviewerName = name;
+      // Before onReady the editor cannot switch users. onReady applies the name.
+      if (documentHandle) await editor.setUser(reviewerUser());
+    } finally {
+      reviewerRequest?.resolve(Boolean(reviewerName));
+      reviewerRequest = null;
+    }
+  },
   showReview() { reviewPanel?.show(); },
   discardReviewDrafts() { reviewPanel?.discardDrafts(); },
   toggleReview() { document.querySelector('#review-toggle').click(); },
@@ -255,15 +302,17 @@ globalThis.localEditor = {
         },
         translations: { en: { 'comments.replyPrompt': 'Reply…' } },
         telemetry: { enabled: false },
-        user: { name: 'Local reviewer' },
+        user: reviewerUser(),
         async onReady() {
           try {
             await waitForPaint();
             documentHandle = editor.ui.document;
+            await editor.setUser(reviewerUser());
+            requireReviewerForSuggesting();
             applyLayout();
             editor.ui.zoom.setMode('fit-width');
             tools.hidden = false;
-            reviewPanel = mountReview(editor.ui, applyLayout, present => send({ type: 'reviewDraft', present }));
+            reviewPanel = mountReview(editor.ui, applyLayout, present => send({ type: 'reviewDraft', present }), identifyReviewer);
             removeObserver = documentHandle.observe(publishDirty);
             removeCommentObserver = editor.ui.comments.observe(snapshot => {
               if (snapshot.listStatus !== 'ready') return;
@@ -568,6 +617,37 @@ if (__EDITOR_PROOF__) {
       const later = await currentVersion();
       const refusesEarlier = !await localEditor.confirm(earlier);
       return { success: reply.success, changed: earlier !== later, dirty: effectiveDirty(), refusesEarlier };
+    },
+    async submitReply(text) {
+      await ready(editor.ui.comments);
+      localEditor.showReview();
+      document.querySelector('#comments-tab').click();
+      const card = () => document.querySelector('#review-list .review-card');
+      for (let i = 0; i < 75 && !card(); i++) await new Promise(resolve => setTimeout(resolve, 40));
+      card().click();
+      const input = document.querySelector('#reply-text');
+      input.value = text;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      document.querySelector('#reply-form').requestSubmit();
+    },
+    reviewState() {
+      return {
+        mode: documentHandle.getSnapshot().mode,
+        status: document.querySelector('#review-status').textContent,
+        draft: document.querySelector('#reply-text').value,
+        reviewer: reviewerName,
+      };
+    },
+    suggest() { editor.setDocumentMode('suggesting'); },
+    async resolveFirstThread() {
+      const [thread] = await ready(editor.ui.comments);
+      const result = await editor.ui.comments.resolve(thread.id);
+      if (!result.success) throw new Error('The thread could not be resolved.');
+      await editor.ui.comments.reopen(thread.id);
+    },
+    async insertSuggestion(value) {
+      const receipt = await editor.activeEditor.doc.insert({ value }, { changeMode: 'tracked' });
+      if (!receipt.success) throw new Error('The tracked insertion failed: ' + JSON.stringify(receipt));
     },
     async inspect() {
       return {
