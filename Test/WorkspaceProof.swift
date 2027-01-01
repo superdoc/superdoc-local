@@ -62,6 +62,7 @@ final class WorkspaceProof: NSObject, NSApplicationDelegate {
         try await run("await localProof.submitReply('First named reply');")
         let suggested = try await answerReviewerName(window, "Cancel")
         try await waitForState(workspace, "status", "Add your reviewer name to post this. Your text is still here.")
+        try await waitForState(workspace, "focus", "reply-text")
         guard suggested == NSFullUserName(), UserDefaults.standard.string(forKey: "reviewerName") == nil,
               try await reviewState(workspace)["draft"] == "First named reply" else {
             throw ProofError("Cancelling the reviewer name must keep the draft and save no name.")
@@ -70,7 +71,7 @@ final class WorkspaceProof: NSObject, NSApplicationDelegate {
         _ = try await answerReviewerName(window, "Cancel")
         try await waitForState(workspace, "mode", "editing")
         try await run("localProof.suggest();")
-        _ = try await answerReviewerName(window, "Save Name", typing: "  Avery Quinn ")
+        _ = try await answerReviewerName(window, "Save Name", typing: "  Avery\u{0B}Quinn\n")
         try await waitForState(workspace, "mode", "suggesting")
         guard UserDefaults.standard.string(forKey: "reviewerName") == "Avery Quinn" else {
             throw ProofError("The reviewer name was not saved.")

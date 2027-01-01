@@ -359,13 +359,13 @@ export function mountReview(ui, layoutChanged, draftChanged = () => {}, identify
   listen(form, 'submit', async event => {
     event.preventDefault(); if (pending || !composer.value.trim()) return;
     const text = composer.value, draftKey = composerKey, captured = capture;
-    const ok = await mutate(async () => {
+    await mutate(async () => {
       if (identifyReviewer && !await identifyReviewer()) return { success: false, reason: 'Add your reviewer name to post this. Your text is still here.' };
       return captured ? ui.comments.createFromCapture(captured, { text }) : ui.comments.reply(draftKey, { text });
     }, captured ? 'Comment added.' : 'Reply added.', () => {
       drafts.delete(draftKey); composer.value = ''; capture = null; publishDrafts();
     });
-    if (ok && !disposed) composer.focus({ preventScroll: true });
+    if (!disposed) composer.focus({ preventScroll: true });
   });
   render();
   return {

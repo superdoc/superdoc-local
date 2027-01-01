@@ -713,12 +713,12 @@ final class Workspace: NSObject, ObservableObject, NSApplicationDelegate, NSWind
         let save = alert.addButton(withTitle: "Save Name")
         alert.addButton(withTitle: "Cancel").keyEquivalent = "\u{1b}"
         alert.window.initialFirstResponder = field
-        save.isEnabled = !Self.trimmed(field.stringValue).isEmpty
+        save.isEnabled = !Self.cleaned(field.stringValue).isEmpty
         saveReviewerName = save
         alert.beginSheetModal(for: window) { [weak self] response in
             guard let self else { return }
             self.saveReviewerName = nil
-            let name = Self.trimmed(field.stringValue)
+            let name = Self.cleaned(field.stringValue)
             if response == .alertFirstButtonReturn, !name.isEmpty {
                 self.reviewerName = name
                 UserDefaults.standard.set(name, forKey: "reviewerName")
@@ -729,11 +729,16 @@ final class Workspace: NSObject, ObservableObject, NSApplicationDelegate, NSWind
 
     func controlTextDidChange(_ notification: Notification) {
         guard let field = notification.object as? NSTextField else { return }
-        saveReviewerName?.isEnabled = !Self.trimmed(field.stringValue).isEmpty
+        saveReviewerName?.isEnabled = !Self.cleaned(field.stringValue).isEmpty
     }
 
-    private static func trimmed(_ name: String) -> String {
-        name.trimmingCharacters(in: .whitespacesAndNewlines)
+    // The name becomes an XML attribute in the Word file. A pasted control
+    // character would make that file unreadable.
+    private static func cleaned(_ name: String) -> String {
+        let scalars = name.unicodeScalars.map { scalar -> Unicode.Scalar in
+            scalar.properties.generalCategory == .control || scalar.properties.isNoncharacterCodePoint ? " " : scalar
+        }
+        return String(String.UnicodeScalarView(scalars)).split(whereSeparator: \.isWhitespace).joined(separator: " ")
     }
 
     private func applyReviewerName() {

@@ -636,6 +636,7 @@ if (__EDITOR_PROOF__) {
         status: document.querySelector('#review-status').textContent,
         draft: document.querySelector('#reply-text').value,
         reviewer: reviewerName,
+        focus: document.activeElement.id,
       };
     },
     suggest() { editor.setDocumentMode('suggesting'); },
