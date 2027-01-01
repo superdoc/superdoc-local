@@ -113,7 +113,7 @@ jobs:
           EXPECTED_VERSION: ${{ needs.propose.outputs.version }}
         run: |
           set -euo pipefail
-          node --test Test/StableSuperDoc.test.mjs
+          node --test Test/*.test.mjs
           node scripts/stable-superdoc.mjs --check-pin
           if [[ -n "$EXPECTED_VERSION" ]]; then
             [[ "$(node -p 'require("./package.json").dependencies.superdoc')" == "$EXPECTED_VERSION" ]]
@@ -187,3 +187,26 @@ jobs:
             exit 1
           fi
           gh pr merge "$PR" --merge --match-head-commit "$TESTED_HEAD"
+
+  release-lag:
+    name: Show when a Mac release is due
+    needs: [propose, qualify, merge]
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && !inputs.verify_intel }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Compare the published editor with main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/release-lag.mjs
