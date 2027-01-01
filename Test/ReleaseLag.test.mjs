@@ -36,4 +36,6 @@ test('closes the issue after a release and respects one a person closed', () => 
   assert.equal(plan({ ...current, issues: [closed] }), null);
   assert.equal(plan({ ...behind, issues: [closed] }), null);
   assert.equal(plan({ ...behind, pinned: '2.45.0', issues: [closed] }).action, 'create');
+  const older = { ...closed, number: 12, body: 'An earlier release' };
+  for (const issues of [[open, older], [older, open]]) assert.equal(plan({ ...behind, issues }), null);
 });
